@@ -1,6 +1,7 @@
 {
-  "generatedAt": "2026-12-12T09:19:35.174Z",
+  "generatedAt": "2026-12-12T11:40:05.563Z",
   "network": "stellar:testnet",
+  "feeSponsorshipMode": "FeeBumpTransaction (Decoupled Sponsor + Sequence Signer)",
   "contracts": {
     "nativeXlmSac": {
       "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
@@ -13,16 +14,20 @@
   },
   "accounts": {
     "agent": {
-      "publicKey": "GDNBBXBEF5SEHQBACTZEPCG6G7BVRPFJJMRMF7MHIPMFGNEYOE2FCR7N",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GDNBBXBEF5SEHQBACTZEPCG6G7BVRPFJJMRMF7MHIPMFGNEYOE2FCR7N"
+      "publicKey": "GACKPXXAYZUDJ4CMYXHY45XQTBZNINBVXSTH73HNRQYQWXDJQN22E4ID",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GACKPXXAYZUDJ4CMYXHY45XQTBZNINBVXSTH73HNRQYQWXDJQN22E4ID"
     },
     "facilitator": {
-      "publicKey": "GCIIGZWJFOEDFOOHX4R2ANTW5ORRUSSL62XN72ETXVFPEAACINGUZT7T",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GCIIGZWJFOEDFOOHX4R2ANTW5ORRUSSL62XN72ETXVFPEAACINGUZT7T"
+      "publicKey": "GDKGFSYXIX5AFAKRWFV75GLZC4VNX7GTMW4QB6DWOEV6HNOFU4MBEDGG",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GDKGFSYXIX5AFAKRWFV75GLZC4VNX7GTMW4QB6DWOEV6HNOFU4MBEDGG"
+    },
+    "feeBumpSponsor": {
+      "publicKey": "GCKF7HCGXGVFC5GY3LFH7T3UW2A3GAVTEVDGJ6Q4DLV4XPJFLNBGCRBK",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GCKF7HCGXGVFC5GY3LFH7T3UW2A3GAVTEVDGJ6Q4DLV4XPJFLNBGCRBK"
     },
     "merchant": {
-      "publicKey": "GBWP6IZK7RK73FR3LLB45TS5J4RWT57WATMVMPHNYOEQLDOW4RBAWGLG",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GBWP6IZK7RK73FR3LLB45TS5J4RWT57WATMVMPHNYOEQLDOW4RBAWGLG"
+      "publicKey": "GBP6EJWTBXD5OYYPPXR4JB3ELDGMB3USRZ6S5JLRCSRGEPJZJTOM5MAD",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GBP6EJWTBXD5OYYPPXR4JB3ELDGMB3USRZ6S5JLRCSRGEPJZJTOM5MAD"
     }
   },
   "settledTransactions": [
@@ -30,24 +35,33 @@
       "endpoint": "GET /api/v1/ledger/pulse",
       "amountXlm": "0.05",
       "amountStroops": "500000",
-      "txHash": "85b08aca16a7fcd1bb7cead1f32325f9e28ed4a96452d141ae7538d724577bb8",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/85b08aca16a7fcd1bb7cead1f32325f9e28ed4a96452d141ae7538d724577bb8",
-      "elapsedMs": 13445
+      "txHash": "f4d0c5e3dd2a289a8f9b2727ff32371a5237d34224babab5bcb11dc3465c5956",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/f4d0c5e3dd2a289a8f9b2727ff32371a5237d34224babab5bcb11dc3465c5956",
+      "elapsedMs": 14203
     },
     {
       "endpoint": "GET /api/v1/agent/alpha",
       "amountXlm": "0.02",
       "amountStroops": "200000",
-      "txHash": "080a36f6b3db2e705a297e62a595d80ba2e3f811c4b9411a1f78e2c8eebdd4c3",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/080a36f6b3db2e705a297e62a595d80ba2e3f811c4b9411a1f78e2c8eebdd4c3",
-      "elapsedMs": 10458
+      "txHash": "2cbc20e7daeb7139236089f51b19ad71628d04bbdd9feb085140ccb25e46cf69",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/2cbc20e7daeb7139236089f51b19ad71628d04bbdd9feb085140ccb25e46cf69",
+      "elapsedMs": 7331
+    },
+    {
+      "endpoint": "POST /api/v1/xdr/audit",
+      "amountXlm": "0.10",
+      "amountStroops": "1000000",
+      "txHash": "66f3e38ebaf5f39c93c81fb2d440fe322218ed1b043a3803620a089b8b18f04b",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/66f3e38ebaf5f39c93c81fb2d440fe322218ed1b043a3803620a089b8b18f04b",
+      "elapsedMs": 9059
     }
   ],
   "accountingProof": {
-    "agentExactSpendStroops": "700000",
-    "merchantExactGainStroops": "700000",
-    "facilitatorGasSponsoredStroops": "20860",
-    "agentGasPaidStroops": "0"
+    "agentExactSpendStroops": "1700000",
+    "agentGasPaidStroops": "0",
+    "facilitatorGasPaidStroops": "0",
+    "feeBumpSponsorGasPaidStroops": "31587",
+    "merchantExactGainStroops": "1700000"
   },
   "firewallBlocksVerified": [
     "PER_TX_CAP_EXCEEDED",
@@ -68,15 +82,15 @@
     "maxPerTxFormatted": "0.5",
     "maxWindowBudgetStroops": "25000000",
     "maxWindowBudgetFormatted": "2.5",
-    "windowSpentStroops": "700000",
-    "windowSpentFormatted": "0.07",
-    "windowRemainingStroops": "24300000",
-    "windowRemainingFormatted": "2.43",
+    "windowSpentStroops": "1700000",
+    "windowSpentFormatted": "0.17",
+    "windowRemainingStroops": "23300000",
+    "windowRemainingFormatted": "2.33",
     "budgetWindowMs": 3600000,
     "maxExpirationLedgers": 30,
     "allowSubInvocations": false,
-    "totalAuditEntries": 6,
+    "totalAuditEntries": 7,
     "blockedCount": 4,
-    "approvedCount": 2
+    "approvedCount": 3
   }
 }

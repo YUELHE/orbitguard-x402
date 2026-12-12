@@ -63,6 +63,7 @@ export function loadOrCreateWallets() {
   const wallets = {
     agent: generateKeypairInfo(),
     facilitator: generateKeypairInfo(),
+    feeBumpSponsor: generateKeypairInfo(),
     merchant: generateKeypairInfo(),
   };
   fs.writeFileSync(WALLETS_FILE, JSON.stringify(wallets, null, 2), "utf8");
@@ -88,6 +89,7 @@ export function createOrbitGuardApp({
 
   const facilitatorService = createFacilitatorService({
     facilitatorSecretKey: activeWallets.facilitator.secretKey,
+    feeBumpSecretKey: activeWallets.feeBumpSponsor?.secretKey || null,
     network: STELLAR_NETWORK,
   });
 
@@ -167,11 +169,15 @@ export function createOrbitGuardApp({
 
   app.post("/mission/fund", async (_req, res) => {
     try {
-      const results = await Promise.all([
-        fundWithFriendbot(activeWallets.agent.publicKey),
-        fundWithFriendbot(activeWallets.facilitator.publicKey),
-        fundWithFriendbot(activeWallets.merchant.publicKey),
-      ]);
+      const toFund = [
+        activeWallets.agent.publicKey,
+        activeWallets.facilitator.publicKey,
+        activeWallets.merchant.publicKey,
+      ];
+      if (activeWallets.feeBumpSponsor?.publicKey) {
+        toFund.push(activeWallets.feeBumpSponsor.publicKey);
+      }
+      const results = await Promise.all(toFund.map((pk) => fundWithFriendbot(pk)));
       res.json({ ok: true, results });
     } catch (err) {
       res.status(500).json({ ok: false, error: err.message });
@@ -348,11 +354,11 @@ if (isDirectRun) {
     console.log(`   Merchant:     ${wallets.merchant.publicKey}`);
     if (process.env.AUTO_FUND_TESTNET !== "false") {
       console.log("   Checking/funding Stellar Testnet wallets via Friendbot...");
-      await Promise.all([
-        fundWithFriendbot(wallets.agent.publicKey),
-        fundWithFriendbot(wallets.facilitator.publicKey),
-        fundWithFriendbot(wallets.merchant.publicKey),
-      ]).catch((e) => console.warn("   Friendbot note:", e.message));
+      const pks = [wallets.agent.publicKey, wallets.facilitator.publicKey, wallets.merchant.publicKey];
+      if (wallets.feeBumpSponsor?.publicKey) pks.push(wallets.feeBumpSponsor.publicKey);
+      await Promise.all(pks.map((pk) => fundWithFriendbot(pk))).catch((e) =>
+        console.warn("   Friendbot note:", e.message)
+      );
       console.log("   Wallets ready on Stellar Testnet.\n");
     }
   });

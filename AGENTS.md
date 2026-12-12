@@ -36,6 +36,11 @@ npm start
 
 # 5. Launch stdio Model Context Protocol (MCP) Server for Claude / Antigravity / Cursor
 npm run mcp
+
+# 6. Run standalone CLI for Soroban RPC health, active policy, or raw XDR auditing
+npm run cli -- health
+npm run cli -- policy
+npm run cli -- inspect <base64-preimage-xdr>
 ```
 
 ## MCP Server Configuration

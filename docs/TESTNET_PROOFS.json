@@ -1,0 +1,96 @@
+{
+  "generatedAt": "2026-12-12T11:40:05.563Z",
+  "network": "stellar:testnet",
+  "feeSponsorshipMode": "FeeBumpTransaction (Decoupled Sponsor + Sequence Signer)",
+  "contracts": {
+    "nativeXlmSac": {
+      "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+    },
+    "testnetUsdcSac": {
+      "contractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+    }
+  },
+  "accounts": {
+    "agent": {
+      "publicKey": "GACKPXXAYZUDJ4CMYXHY45XQTBZNINBVXSTH73HNRQYQWXDJQN22E4ID",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GACKPXXAYZUDJ4CMYXHY45XQTBZNINBVXSTH73HNRQYQWXDJQN22E4ID"
+    },
+    "facilitator": {
+      "publicKey": "GDKGFSYXIX5AFAKRWFV75GLZC4VNX7GTMW4QB6DWOEV6HNOFU4MBEDGG",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GDKGFSYXIX5AFAKRWFV75GLZC4VNX7GTMW4QB6DWOEV6HNOFU4MBEDGG"
+    },
+    "feeBumpSponsor": {
+      "publicKey": "GCKF7HCGXGVFC5GY3LFH7T3UW2A3GAVTEVDGJ6Q4DLV4XPJFLNBGCRBK",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GCKF7HCGXGVFC5GY3LFH7T3UW2A3GAVTEVDGJ6Q4DLV4XPJFLNBGCRBK"
+    },
+    "merchant": {
+      "publicKey": "GBP6EJWTBXD5OYYPPXR4JB3ELDGMB3USRZ6S5JLRCSRGEPJZJTOM5MAD",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GBP6EJWTBXD5OYYPPXR4JB3ELDGMB3USRZ6S5JLRCSRGEPJZJTOM5MAD"
+    }
+  },
+  "settledTransactions": [
+    {
+      "endpoint": "GET /api/v1/ledger/pulse",
+      "amountXlm": "0.05",
+      "amountStroops": "500000",
+      "txHash": "f4d0c5e3dd2a289a8f9b2727ff32371a5237d34224babab5bcb11dc3465c5956",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/f4d0c5e3dd2a289a8f9b2727ff32371a5237d34224babab5bcb11dc3465c5956",
+      "elapsedMs": 14203
+    },
+    {
+      "endpoint": "GET /api/v1/agent/alpha",
+      "amountXlm": "0.02",
+      "amountStroops": "200000",
+      "txHash": "2cbc20e7daeb7139236089f51b19ad71628d04bbdd9feb085140ccb25e46cf69",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/2cbc20e7daeb7139236089f51b19ad71628d04bbdd9feb085140ccb25e46cf69",
+      "elapsedMs": 7331
+    },
+    {
+      "endpoint": "POST /api/v1/xdr/audit",
+      "amountXlm": "0.10",
+      "amountStroops": "1000000",
+      "txHash": "66f3e38ebaf5f39c93c81fb2d440fe322218ed1b043a3803620a089b8b18f04b",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/66f3e38ebaf5f39c93c81fb2d440fe322218ed1b043a3803620a089b8b18f04b",
+      "elapsedMs": 9059
+    }
+  ],
+  "accountingProof": {
+    "agentExactSpendStroops": "1700000",
+    "agentGasPaidStroops": "0",
+    "facilitatorGasPaidStroops": "0",
+    "feeBumpSponsorGasPaidStroops": "31587",
+    "merchantExactGainStroops": "1700000"
+  },
+  "firewallBlocksVerified": [
+    "PER_TX_CAP_EXCEEDED",
+    "HIDDEN_SUB_INVOCATION",
+    "EXPIRATION_TTL_TOO_LONG",
+    "NETWORK_ID_MISMATCH"
+  ],
+  "policySummary": {
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "expectedNetworkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+    "allowedAssets": [
+      "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+    ],
+    "allowedRecipients": [],
+    "blockedRecipients": [],
+    "maxPerTxStroops": "5000000",
+    "maxPerTxFormatted": "0.5",
+    "maxWindowBudgetStroops": "25000000",
+    "maxWindowBudgetFormatted": "2.5",
+    "windowSpentStroops": "1700000",
+    "windowSpentFormatted": "0.17",
+    "windowRemainingStroops": "23300000",
+    "windowRemainingFormatted": "2.33",
+    "budgetWindowMs": 3600000,
+    "maxExpirationLedgers": 30,
+    "allowSubInvocations": false,
+    "totalAuditEntries": 7,
+    "blockedCount": 4,
+    "approvedCount": 3
+  }
+}
