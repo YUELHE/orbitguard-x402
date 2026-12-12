@@ -1,0 +1,35 @@
+{
+  "name": "orbitguard-x402",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "OrbitGuard-402: Cryptographic Soroban Authorization-Entry Firewall, Fee-Sponsored x402 Facilitator, Paywalled API Gateway & MCP Server for Autonomous AI Agents on Stellar",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.mjs",
+    "testnet:e2e": "node scripts/run_testnet_e2e.mjs",
+    "mcp": "node src/mcp/server.js"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "x402",
+    "ai-agents",
+    "mcp",
+    "micropayments",
+    "sep-41",
+    "sep-43",
+    "fee-sponsorship"
+  ],
+  "author": "YUELHE",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "@x402/stellar": "^2.34.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  }
+}

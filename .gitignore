@@ -1,0 +1,6 @@
+node_modules/
+.env
+.env.local
+.orbitguard-wallets.json
+*.log
+.DS_Store
