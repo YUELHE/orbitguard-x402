@@ -15,15 +15,20 @@ import {
 } from "../config/stellar.js";
 import { createGuardedStellarSigner } from "../guard/guardedSigner.js";
 import { PolicyViolationError } from "../guard/policyEngine.js";
+import { SessionPolicyError } from "../sessions/sessionManager.js";
 
 /**
- * Autonomous AI Agent x402 HTTP Client backed by OrbitGuardPolicyEngine.
- * Handles 402 Payment Required -> Soroban simulation -> XDR Firewall Inspection ->
- * Guarded SEP-43 Auth Entry Signing -> Gasless Facilitator Settlement -> 200 OK.
+ * Autonomous AI Agent x402 HTTP Client backed by:
+ * - Multi-Agent Scoped Session Policies (AgentSessionManager)
+ * - Human-in-the-Loop Escalation Approval Queue (HumanApprovalQueue)
+ * - 8-Rule CAP-71 V2 + V1 Soroban XDR Firewall (OrbitGuardPolicyEngine)
  */
 export function createGuardedAgentClient({
   agentSecretKey,
   policyEngine,
+  sessionManager = null,
+  approvalQueue = null,
+  stateStore = null,
   network = STELLAR_NETWORK,
   rpcUrl = STELLAR_RPC_URL,
   horizonUrl = STELLAR_HORIZON_URL,
@@ -45,10 +50,17 @@ export function createGuardedAgentClient({
     .setSpendControls(false);
   const httpClient = new x402HTTPClient(coreClient);
 
-  const receipts = [];
+  const receipts = stateStore?.getSection("receipts") || [];
 
-  async function guardedFetch(url, fetchOptions = {}) {
+  function persistReceipts() {
+    if (stateStore) {
+      stateStore.setSection("receipts", receipts.slice(0, 100));
+    }
+  }
+
+  async function guardedFetch(url, fetchOptions = {}, guardOpts = {}) {
     const startedAt = Date.now();
+    const { sessionId = null, bypassEscalation = false } = guardOpts;
     const initialRes = await fetch(url, fetchOptions);
 
     if (initialRes.status !== 402) {
@@ -66,9 +78,80 @@ export function createGuardedAgentClient({
       (name) => initialRes.headers.get(name),
       body402
     );
+    const primaryReq = paymentRequired?.accepts?.[0] || {};
 
+    // Layer 1: Multi-Agent Scoped Session Policy & Tiered Human-in-the-Loop Escalation
+    if (sessionManager && sessionId) {
+      let sessionEval;
+      try {
+        sessionEval = sessionManager.evaluatePayment({
+          sessionId,
+          targetUrl: url,
+          asset: primaryReq.asset,
+          amountStroops: primaryReq.amount,
+        });
+      } catch (err) {
+        if (err instanceof SessionPolicyError) {
+          return {
+            paid: false,
+            blockedBySession: true,
+            blockedByFirewall: false,
+            sessionId,
+            rule: err.rule,
+            reason: err.message,
+            details: err.details,
+            paymentRequired,
+            elapsedMs: Date.now() - startedAt,
+          };
+        }
+        throw err;
+      }
+
+      if (sessionEval.verdict === "ESCALATE" && !bypassEscalation) {
+        let parsedBody = null;
+        if (typeof fetchOptions.body === "string") {
+          try {
+            parsedBody = JSON.parse(fetchOptions.body);
+          } catch {
+            parsedBody = fetchOptions.body;
+          }
+        }
+        const ticket = approvalQueue
+          ? approvalQueue.enqueue({
+              sessionId,
+              targetUrl: url,
+              method: fetchOptions.method || "GET",
+              requestBody: parsedBody,
+              paymentRequired,
+              reason: sessionEval.reason,
+            })
+          : {
+              id: `apr_${Date.now()}`,
+              status: "PENDING",
+              sessionId,
+              targetUrl: url,
+              reason: sessionEval.reason,
+              paymentRequired,
+            };
+
+        return {
+          paid: false,
+          escalated: true,
+          blockedByFirewall: false,
+          blockedBySession: false,
+          sessionId,
+          rule: sessionEval.rule,
+          reason: sessionEval.reason,
+          approval: ticket,
+          elapsedMs: Date.now() - startedAt,
+        };
+      }
+    }
+
+    // Layer 2: Cryptographic Soroban CAP-71 XDR Firewall inside SEP-43 signAuthEntry()
     guardedSigner.setRequestContext({
       url,
+      sessionId,
       method: fetchOptions.method || "GET",
       resourceDescription: paymentRequired?.resource?.description || "",
     });
@@ -81,6 +164,7 @@ export function createGuardedAgentClient({
         return {
           paid: false,
           blockedByFirewall: true,
+          sessionId,
           rule: err.rule,
           reason: err.message,
           details: err.details,
@@ -114,6 +198,7 @@ export function createGuardedAgentClient({
       id: `rcpt_${Date.now()}_${receipts.length + 1}`,
       timestamp: new Date().toISOString(),
       url,
+      sessionId,
       status: paidRes.status,
       success: paidRes.ok && Boolean(settleResponse?.success),
       payer: guardedSigner.address,
@@ -126,13 +211,25 @@ export function createGuardedAgentClient({
     };
 
     if (receipt.success) {
+      if (sessionManager && sessionId) {
+        sessionManager.recordSessionSpend(sessionId, {
+          amountStroops: primaryReq.amount || "0",
+          asset: primaryReq.asset,
+          targetUrl: url,
+          txHash: receipt.transaction,
+        });
+      }
       receipts.unshift(receipt);
       if (receipts.length > 100) receipts.length = 100;
+      persistReceipts();
     }
 
     return {
       paid: receipt.success,
       blockedByFirewall: false,
+      blockedBySession: false,
+      escalated: false,
+      sessionId,
       status: paidRes.status,
       body: paidBody,
       settleResponse,
@@ -145,6 +242,8 @@ export function createGuardedAgentClient({
     agentAddress: guardedSigner.address,
     guardedSigner,
     policyEngine,
+    sessionManager,
+    approvalQueue,
     receipts,
     guardedFetch,
   };

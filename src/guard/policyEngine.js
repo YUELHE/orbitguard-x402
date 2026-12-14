@@ -38,9 +38,25 @@ export class OrbitGuardPolicyEngine {
       requireExpectedNetworkId: options.requireExpectedNetworkId !== false,
     };
 
-    this.spendEvents = []; // { timestamp, amountStroops, assetContract, to, nonce, status, txHash? }
-    this.seenNonces = new Set();
-    this.auditLog = []; // { id, timestamp, decision, rule?, reason, decoded, context }
+    this.stateStore = options.stateStore || null;
+    const savedSpend = this.stateStore?.getSection("spendEvents") || [];
+    this.spendEvents = savedSpend.map((e) => ({
+      ...e,
+      amountStroops: BigInt(e.amountStroops),
+    }));
+    this.seenNonces = new Set(this.stateStore?.getSection("seenNonces") || []);
+    this.auditLog = this.stateStore?.getSection("auditLog") || [];
+  }
+
+  _persistState() {
+    if (!this.stateStore) return;
+    this.stateStore.data.spendEvents = this.spendEvents.map((e) => ({
+      ...e,
+      amountStroops: e.amountStroops.toString(),
+    }));
+    this.stateStore.data.seenNonces = Array.from(this.seenNonces).slice(-500);
+    this.stateStore.data.auditLog = this.auditLog.slice(0, 200);
+    this.stateStore.save();
   }
 
   getPolicySnapshot() {
@@ -123,6 +139,7 @@ export class OrbitGuardPolicyEngine {
     };
     this.auditLog.unshift(record);
     if (this.auditLog.length > 200) this.auditLog.length = 200;
+    this._persistState();
     return record;
   }
 
