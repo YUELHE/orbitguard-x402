@@ -3,20 +3,25 @@ import { Keypair } from "@stellar/stellar-sdk";
 import {
   DEFAULT_XLM_SAC_ADDRESS,
   STELLAR_NETWORK,
-  formatStroops,
   fundWithFriendbot,
 } from "../config/stellar.js";
 import { OrbitGuardPolicyEngine } from "../guard/policyEngine.js";
 import { inspectAuthEntryPreimage } from "../guard/xdrInspector.js";
+import { AgentSessionManager } from "../sessions/sessionManager.js";
+import { HumanApprovalQueue } from "../approvals/approvalQueue.js";
 import { createGuardedAgentClient } from "../agent/guardedFetch.js";
+import { verifyOnChainReceipt } from "../verifier/receiptVerifier.js";
 
 /**
  * Pure stdio JSON-RPC 2.0 Model Context Protocol (MCP) Server for OrbitGuard-402.
- * Allows any MCP-compatible AI agent (Claude, Antigravity, Cursor) to inspect Soroban
- * authorization entries, manage spending policies, and autonomously pay HTTP 402 APIs
- * on Stellar Testnet/Pubnet with cryptographic firewall guarantees.
+ * Exposes 8 tools so any MCP-compatible AI agent (Claude, Antigravity, Cursor) can
+ * manage scoped sessions, handle human-in-the-loop approvals, inspect Soroban CAP-71 XDR,
+ * settle HTTP 402 APIs on Stellar, and independently verify on-chain FeeBump receipts.
  */
-export function createMcpHandler({ agentClient, policyEngine }) {
+export function createMcpHandler({ agentClient, policyEngine, sessionManager = null, approvalQueue = null }) {
+  const activeSessions = sessionManager || agentClient.sessionManager || new AgentSessionManager();
+  const activeApprovals = approvalQueue || agentClient.approvalQueue || new HumanApprovalQueue();
+
   const tools = [
     {
       name: "orbitguard_policy_status",
@@ -42,7 +47,7 @@ export function createMcpHandler({ agentClient, policyEngine }) {
     {
       name: "orbitguard_inspect_xdr",
       description:
-        "Decode and dry-run audit a base64 Soroban HashIdPreimage (SorobanAuthorization) XDR against the active OrbitGuard firewall without signing.",
+        "Decode and dry-run audit a base64 Soroban HashIdPreimage (CAP-71 V2 or V1) XDR against the active OrbitGuard firewall without signing.",
       inputSchema: {
         type: "object",
         required: ["preimageXdr"],
@@ -55,7 +60,7 @@ export function createMcpHandler({ agentClient, policyEngine }) {
     {
       name: "orbitguard_fetch_402",
       description:
-        "Autonomously call an HTTP endpoint; if it returns 402 Payment Required on Stellar, inspect the Soroban authorization entry through OrbitGuard, settle gaslessly via Facilitator, and return the paid response + Stellar Explorer receipt.",
+        "Autonomously call an HTTP endpoint; if it returns 402 Payment Required on Stellar, evaluate scoped session policy + 8-rule Soroban XDR Firewall, escalate to human approval if needed, or settle gaslessly via FeeBump Facilitator.",
       inputSchema: {
         type: "object",
         required: ["url"],
@@ -63,6 +68,7 @@ export function createMcpHandler({ agentClient, policyEngine }) {
           url: { type: "string", description: "Target HTTP 402 API URL" },
           method: { type: "string", enum: ["GET", "POST"], default: "GET" },
           body: { type: "object", description: "Optional JSON body for POST requests" },
+          sessionId: { type: "string", description: "Optional scoped agent session ID (e.g. research-agent)" },
         },
       },
     },
@@ -74,6 +80,48 @@ export function createMcpHandler({ agentClient, policyEngine }) {
         type: "object",
         properties: {
           limit: { type: "number", default: 20 },
+        },
+      },
+    },
+    {
+      name: "orbitguard_sessions",
+      description:
+        "List, create, revoke (kill-switch), or reactivate multi-agent scoped spending sessions.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["list", "create", "revoke", "reactivate"], default: "list" },
+          sessionId: { type: "string" },
+          config: { type: "object" },
+        },
+      },
+    },
+    {
+      name: "orbitguard_approvals",
+      description:
+        "List, approve (and settle), or reject pending human-in-the-loop escalation tickets.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["list", "approve", "reject"], default: "list" },
+          approvalId: { type: "string" },
+          note: { type: "string" },
+        },
+      },
+    },
+    {
+      name: "orbitguard_verify_tx",
+      description:
+        "Zero-trust on-chain verifier: independently queries live Stellar Horizon & Soroban RPC to prove FeeBump gas sponsorship and exact SEP-41 transfer settlement.",
+      inputSchema: {
+        type: "object",
+        required: ["txHash"],
+        properties: {
+          txHash: { type: "string", description: "64-hex Stellar transaction hash" },
+          requireFeeBump: { type: "boolean", default: true },
+          asset: { type: "string" },
+          to: { type: "string" },
+          minAmountStroops: { type: "string" },
         },
       },
     },
@@ -145,7 +193,9 @@ export function createMcpHandler({ agentClient, policyEngine }) {
             fetchOpts.headers = { "Content-Type": "application/json" };
             fetchOpts.body = JSON.stringify(args.body);
           }
-          output = await agentClient.guardedFetch(args.url, fetchOpts);
+          output = await agentClient.guardedFetch(args.url, fetchOpts, {
+            sessionId: args.sessionId || null,
+          });
         } else if (name === "orbitguard_receipts") {
           const limit = Number(args.limit || 20);
           output = {
@@ -153,6 +203,41 @@ export function createMcpHandler({ agentClient, policyEngine }) {
             receipts: agentClient.receipts.slice(0, limit),
             auditLog: policyEngine.getAuditLog(limit),
           };
+        } else if (name === "orbitguard_sessions") {
+          const action = args.action || "list";
+          if (action === "list") output = { sessions: activeSessions.listSessions() };
+          else if (action === "create") output = { session: activeSessions.createSession(args.config || {}) };
+          else if (action === "revoke") output = { session: activeSessions.revokeSession(args.sessionId) };
+          else if (action === "reactivate") output = { session: activeSessions.reactivateSession(args.sessionId) };
+          else throw new Error(`Unknown session action: ${action}`);
+        } else if (name === "orbitguard_approvals") {
+          const action = args.action || "list";
+          if (action === "list") output = { approvals: activeApprovals.listTickets() };
+          else if (action === "reject") output = { ticket: activeApprovals.reject(args.approvalId, args.note) };
+          else if (action === "approve") {
+            output = await activeApprovals.approveAndExecute(
+              args.approvalId,
+              async (t) =>
+                agentClient.guardedFetch(
+                  t.targetUrl,
+                  {
+                    method: t.method || "GET",
+                    ...(t.requestBody && t.method === "POST"
+                      ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(t.requestBody) }
+                      : {}),
+                  },
+                  { sessionId: t.sessionId, bypassEscalation: true }
+                ),
+              args.note
+            );
+          } else throw new Error(`Unknown approval action: ${action}`);
+        } else if (name === "orbitguard_verify_tx") {
+          output = await verifyOnChainReceipt(args.txHash, {
+            requireFeeBump: args.requireFeeBump !== false,
+            asset: args.asset,
+            to: args.to,
+            minAmountStroops: args.minAmountStroops,
+          });
         } else {
           return {
             jsonrpc: "2.0",
@@ -199,13 +284,20 @@ if (isDirectRun) {
       maxPerTxStroops: BigInt(process.env.MAX_PER_TX_STROOPS || 5_000_000),
       maxWindowBudgetStroops: BigInt(process.env.MAX_WINDOW_BUDGET_STROOPS || 25_000_000),
     });
-    const agentClient = createGuardedAgentClient({ agentSecretKey: secret, policyEngine });
+    const sessionManager = new AgentSessionManager();
+    const approvalQueue = new HumanApprovalQueue();
+    const agentClient = createGuardedAgentClient({
+      agentSecretKey: secret,
+      policyEngine,
+      sessionManager,
+      approvalQueue,
+    });
 
     if (process.env.AUTO_FUND_TESTNET === "true") {
       await fundWithFriendbot(agentClient.agentAddress).catch(() => {});
     }
 
-    const handler = createMcpHandler({ agentClient, policyEngine });
+    const handler = createMcpHandler({ agentClient, policyEngine, sessionManager, approvalQueue });
     const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
     rl.on("line", async (line) => {
       if (!line.trim()) return;

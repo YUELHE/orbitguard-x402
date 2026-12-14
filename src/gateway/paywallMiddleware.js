@@ -99,6 +99,8 @@ export function createX402Paywall({
         const paymentRequired = {
           x402Version: 2,
           error: `Settlement failed: ${settleResult.errorReason || "settlement_failed"}`,
+          errorMessage: settleResult.errorMessage || null,
+          errorExtra: settleResult.extra || null,
           resource: { url: resourceUrl, description, mimeType: "application/json" },
           accepts: [requirement],
         };

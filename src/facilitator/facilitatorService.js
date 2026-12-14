@@ -20,7 +20,7 @@ export function createFacilitatorService({
   network = STELLAR_NETWORK,
   rpcUrl = STELLAR_RPC_URL,
   horizonUrl = STELLAR_HORIZON_URL,
-  maxTransactionFeeStroops = 500_000,
+  maxTransactionFeeStroops = 1_500_000,
 }) {
   const signer = createEd25519Signer(facilitatorSecretKey, network);
   const feeBumpSigner = feeBumpSecretKey ? createEd25519Signer(feeBumpSecretKey, network) : undefined;
@@ -29,9 +29,56 @@ export function createFacilitatorService({
     rpcConfig: { url: rpcUrl, horizonUrl },
     areFeesSponsored: true,
     maxTransactionFeeStroops,
-    inclusionFeeStroops: 200,
+    inclusionFeeStroops: 50_000,
     ...(feeBumpSigner ? { feeBumpSigner } : {}),
   });
+
+  // Automatic Stellar Ledger Clock-Skew Compensation:
+  // @stellar/stellar-sdk's TransactionBuilder.setTimeout(sec) uses local Date.now().
+  // If the host clock lags behind Stellar network ledger close time (common on dual-boot
+  // Windows hosts or unsynced containers), inner settlement txs fail with txTooLate /
+  // txFeeBumpInnerFailed. We measure lag against live Horizon latest ledger (cached 30s)
+  // so on-chain timebounds.maxTime still lands cleanly at networkNow + maxTimeoutSeconds.
+  let cachedSkew = { checkedAt: 0, lagSeconds: 0 };
+  async function getLedgerClockLagSeconds() {
+    const nowMs = Date.now();
+    if (nowMs - cachedSkew.checkedAt < 30_000) {
+      return cachedSkew.lagSeconds;
+    }
+    try {
+      const resp = await fetch(`${horizonUrl.replace(/\/$/, "")}/ledgers?order=desc&limit=1`, {
+        signal: AbortSignal.timeout(5000),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        const closedAt = data?._embedded?.records?.[0]?.closed_at;
+        if (closedAt) {
+          const networkSec = Math.floor(Date.parse(closedAt) / 1000);
+          const localSec = Math.floor(Date.now() / 1000);
+          const lagSeconds = Math.max(0, networkSec - localSec);
+          cachedSkew = { checkedAt: nowMs, lagSeconds };
+          return lagSeconds;
+        }
+      }
+    } catch {
+      // Offline/unit-test fallback: assume 0 skew.
+    }
+    cachedSkew = { checkedAt: nowMs, lagSeconds: 0 };
+    return 0;
+  }
+
+  const originalSettle = scheme.settle.bind(scheme);
+  scheme.settle = async (payload, requirements) => {
+    const lagSeconds = await getLedgerClockLagSeconds();
+    const effectiveRequirements =
+      lagSeconds > 5
+        ? {
+            ...requirements,
+            maxTimeoutSeconds: (Number(requirements?.maxTimeoutSeconds) || 60) + lagSeconds,
+          }
+        : requirements;
+    return originalSettle(payload, effectiveRequirements);
+  };
 
   const facilitator = new x402Facilitator().register(network, scheme);
 

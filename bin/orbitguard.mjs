@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { inspectAuthEntryPreimage } from "../src/guard/xdrInspector.js";
 import { OrbitGuardPolicyEngine } from "../src/guard/policyEngine.js";
+import { verifyOnChainReceipt } from "../src/verifier/receiptVerifier.js";
+import { quoteUsdAcrossStellarAssets } from "../src/pricing/sdexPricer.js";
 import {
   DEFAULT_XLM_SAC_ADDRESS,
   STELLAR_NETWORK,
@@ -13,14 +15,21 @@ const [, , cmd, ...args] = process.argv;
 
 function printHelp() {
   console.log(`
-OrbitGuard-402 CLI — Soroban x402 Firewall & Telemetry Tool
+OrbitGuard-402 CLI — Soroban x402 Firewall, On-Chain Receipt Verifier & SDEX Pricer
 
 Usage:
   npm run cli -- inspect <base64-preimage-xdr> [--signer <G...>] [--ledger <seq>]
+  npm run cli -- verify-tx <64-hex-tx-hash> [--require-feebump] [--asset <C...>] [--to <G...>] [--min-stroops <n>]
+  npm run cli -- quote <usd-amount>
   npm run cli -- health
   npm run cli -- policy
   npm run cli -- help
 `);
+}
+
+function getFlagValue(list, flag) {
+  const idx = list.indexOf(flag);
+  return idx >= 0 && list[idx + 1] ? list[idx + 1] : undefined;
 }
 
 async function main() {
@@ -54,16 +63,41 @@ async function main() {
     return;
   }
 
+  if (cmd === "quote") {
+    const usd = args[0] || "0.05";
+    const quote = await quoteUsdAcrossStellarAssets(usd);
+    console.log(JSON.stringify(quote, null, 2));
+    return;
+  }
+
+  if (cmd === "verify-tx") {
+    const txHash = args[0];
+    if (!txHash) {
+      console.error("Error: missing <64-hex-tx-hash>");
+      process.exit(1);
+    }
+    const expected = {
+      requireFeeBump: args.includes("--require-feebump"),
+      asset: getFlagValue(args, "--asset"),
+      from: getFlagValue(args, "--from"),
+      to: getFlagValue(args, "--to"),
+      minAmountStroops: getFlagValue(args, "--min-stroops"),
+    };
+    const report = await verifyOnChainReceipt(txHash, expected);
+    console.log(JSON.stringify(report, null, 2));
+    if (!report.verified) process.exit(2);
+    return;
+  }
+
   if (cmd === "inspect") {
     const preimageXdr = args[0];
     if (!preimageXdr) {
       console.error("Error: missing <base64-preimage-xdr>");
       process.exit(1);
     }
-    const signerIdx = args.indexOf("--signer");
-    const ledgerIdx = args.indexOf("--ledger");
-    const signerAddress = signerIdx >= 0 ? args[signerIdx + 1] : undefined;
-    const currentLedger = ledgerIdx >= 0 ? Number(args[ledgerIdx + 1]) : undefined;
+    const signerAddress = getFlagValue(args, "--signer");
+    const ledgerRaw = getFlagValue(args, "--ledger");
+    const currentLedger = ledgerRaw ? Number(ledgerRaw) : undefined;
 
     const decoded = inspectAuthEntryPreimage(preimageXdr);
     const engine = new OrbitGuardPolicyEngine();
