@@ -46,7 +46,7 @@ describe("OrbitGuard-402 Gateway, Facilitator & MCP Protocol Integration", () =>
       assert.equal(initRes.result.serverInfo.name, "orbitguard-x402-mcp");
 
       const listRes = await mcp.handleRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" });
-      assert.equal(listRes.result.tools.length, 5);
+      assert.equal(listRes.result.tools.length, 8);
 
       const hostileXdr = buildSyntheticAuthPreimage({
         signatureExpirationLedger: 6_300_000,

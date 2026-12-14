@@ -1,0 +1,129 @@
+{
+  "generatedAt": "2026-12-15T04:55:03Z",
+  "submissionWindow": "2026-12-15T00:00:00+08:00 to 2026-12-30T04:00:00+08:00",
+  "network": "stellar:testnet",
+  "feeSponsorshipMode": "FeeBumpTransaction (Decoupled Sponsor + Sequence Signer)",
+  "contracts": {
+    "nativeXlmSac": {
+      "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+    },
+    "testnetUsdcSac": {
+      "contractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+    }
+  },
+  "accounts": {
+    "agent": {
+      "publicKey": "GCLSPMVWD5NJ7PI2RN46EUZVCTRKNEACMK76BZN2HIRVISCOZGW4U565",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GCLSPMVWD5NJ7PI2RN46EUZVCTRKNEACMK76BZN2HIRVISCOZGW4U565"
+    },
+    "facilitator": {
+      "publicKey": "GDH65JUAGLGKWFK6HQKPGKKA37FSB3GWYEPFTRDPW6EEFE4T36CKHQUT",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GDH65JUAGLGKWFK6HQKPGKKA37FSB3GWYEPFTRDPW6EEFE4T36CKHQUT"
+    },
+    "feeBumpSponsor": {
+      "publicKey": "GD5YI52QKN2CQJUBFQE36PU4GVKHAJWWY4XIXLRS7TBBI2BIBTE4XTUN",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GD5YI52QKN2CQJUBFQE36PU4GVKHAJWWY4XIXLRS7TBBI2BIBTE4XTUN"
+    },
+    "merchant": {
+      "publicKey": "GAGIZBICDQK2IBYKPYK6TETDILHIJNN5LJMT2EY5VCW32DFMNOIM7NKE",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/account/GAGIZBICDQK2IBYKPYK6TETDILHIJNN5LJMT2EY5VCW32DFMNOIM7NKE"
+    }
+  },
+  "settledTransactions": [
+    {
+      "flow": "Multi-Agent Scoped Session Auto-Approve (research-agent)",
+      "endpoint": "GET /api/v1/ledger/pulse",
+      "amountXlm": "0.05",
+      "amountStroops": "500000",
+      "txHash": "4ae2fafca628ec30eff0a3b30738c6df41d606b6a2a8c47378b0822154cdfc56",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/4ae2fafca628ec30eff0a3b30738c6df41d606b6a2a8c47378b0822154cdfc56",
+      "createdAt": "2026-12-15T04:54:43Z",
+      "verifiedLedger": 6257366,
+      "isFeeBump": true
+    },
+    {
+      "flow": "Zero-Code-Change Guarded Reverse Proxy (/proxy)",
+      "endpoint": "GET /api/v1/agent/alpha",
+      "amountXlm": "0.02",
+      "amountStroops": "200000",
+      "txHash": "3b02b8c857d879ab308f6ae5781b7a502296bcae0daca2909a7c5bd7173cf4de",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/3b02b8c857d879ab308f6ae5781b7a502296bcae0daca2909a7c5bd7173cf4de",
+      "createdAt": "2026-12-15T04:54:53Z",
+      "verifiedLedger": 6257368,
+      "isFeeBump": true
+    },
+    {
+      "flow": "Human-in-the-Loop Escalation (202 Pending -> Operator Approve)",
+      "endpoint": "POST /api/v1/xdr/audit",
+      "amountXlm": "0.10",
+      "amountStroops": "1000000",
+      "approvalTicketId": "apr_1797281694535_5d4596",
+      "txHash": "f758da2ceef518b7935ed50d3713f4e7abd6be7e0c4512d1eacd70e86230e097",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/f758da2ceef518b7935ed50d3713f4e7abd6be7e0c4512d1eacd70e86230e097",
+      "createdAt": "2026-12-15T04:55:03Z",
+      "verifiedLedger": 6257370,
+      "isFeeBump": true
+    }
+  ],
+  "accountingProof": {
+    "agentExactSpendStroops": "1700000",
+    "agentGasPaidStroops": "0",
+    "facilitatorGasPaidStroops": "0",
+    "feeBumpSponsorGasPaidStroops": "31635",
+    "merchantExactGainStroops": "1700000"
+  },
+  "killSwitchVerified": {
+    "sessionId": "research-agent",
+    "httpStatus": 403,
+    "rule": "SESSION_REVOKED"
+  },
+  "sdexQuote": {
+    "usdAmount": "0.0500",
+    "xlmUsdRate": 0.1134,
+    "rateSource": "stellar-horizon-sdex-mid",
+    "orderBookSnapshot": {
+      "bestBid": 0.108,
+      "bestAsk": 0.1188,
+      "horizonUrl": "https://horizon-testnet.stellar.org"
+    },
+    "quotes": {
+      "xlmSac": {
+        "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "symbol": "XLM",
+        "amountStroops": "4409171",
+        "amountFormatted": "0.4409171"
+      },
+      "usdcSac": {
+        "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+        "symbol": "USDC",
+        "amountStroops": "500000",
+        "amountFormatted": "0.05"
+      }
+    }
+  },
+  "onChainVerificationSummary": [
+    {
+      "label": "Session Auto-Approve (0.05 XLM)",
+      "txHash": "4ae2fafca628ec30eff0a3b30738c6df41d606b6a2a8c47378b0822154cdfc56",
+      "verified": true,
+      "checksPassed": 8,
+      "totalChecks": 8
+    },
+    {
+      "label": "Reverse Proxy (0.02 XLM)",
+      "txHash": "3b02b8c857d879ab308f6ae5781b7a502296bcae0daca2909a7c5bd7173cf4de",
+      "verified": true,
+      "checksPassed": 8,
+      "totalChecks": 8
+    },
+    {
+      "label": "Human-Approved Escalation (0.10 XLM)",
+      "txHash": "f758da2ceef518b7935ed50d3713f4e7abd6be7e0c4512d1eacd70e86230e097",
+      "verified": true,
+      "checksPassed": 8,
+      "totalChecks": 8
+    }
+  ]
+}

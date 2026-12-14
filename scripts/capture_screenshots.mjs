@@ -19,7 +19,7 @@ async function snap(url, outFile) {
     "--headless=new",
     "--disable-gpu",
     "--hide-scrollbars",
-    "--window-size=1440,1520",
+    "--window-size=1440,1850",
     "--virtual-time-budget=4500",
     `--screenshot=${outFile}`,
     url,
@@ -35,7 +35,7 @@ async function main() {
     merchant: generateKeypairInfo(),
   };
 
-  console.log("Funding 4 fresh Testnet wallets for live UI screenshot capture...");
+  console.log("Funding 4 fresh Testnet wallets for Full Orbit v2 live UI screenshot...");
   await Promise.all([
     fundWithFriendbot(wallets.agent.publicKey),
     fundWithFriendbot(wallets.facilitator.publicKey),
@@ -55,23 +55,38 @@ async function main() {
   baseUrl = `http://127.0.0.1:${server.address().port}`;
 
   try {
-    // 1. Trigger 1 real live Stellar Testnet gasless x402 settlement so Receipts & Audit Log are populated!
-    console.log("Settling live Testnet x402 call for Mission Control screenshot...");
+    // 1. Auto-approved live Stellar Testnet settlement via research-agent session (0.05 XLM)
+    console.log("Settling live Testnet x402 call via research-agent...");
     await fetch(`${baseUrl}/mission/agent/call`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ endpointPath: "/api/v1/ledger/pulse", method: "GET" }),
+      body: JSON.stringify({
+        endpointPath: "/api/v1/ledger/pulse",
+        method: "GET",
+        sessionId: "research-agent",
+      }),
     });
-    // 2. Trigger 2 real adversarial firewall blocks so DENY audit badges also show!
-    await fetch(`${baseUrl}/mission/agent/call`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ endpointPath: "/api/v1/demo/overcharge", method: "GET" }),
-    });
+
+    // 2. Trigger a real Human-in-the-Loop Escalation (0.10 XLM > 0.06 XLM auto-cap) so a live PENDING ticket shows in UI!
+    await fetch(
+      `${baseUrl}/proxy?target=${encodeURIComponent(`${baseUrl}/api/v1/xdr/audit`)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-OrbitGuard-Session": "research-agent" },
+        body: JSON.stringify({}),
+      }
+    );
+
+    // 3. Trigger adversarial XDR firewall drills so DENY audit badges also show!
     await fetch(`${baseUrl}/mission/simulate-attack`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ scenario: "hidden_sub_invocation" }),
+    });
+    await fetch(`${baseUrl}/mission/simulate-attack`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scenario: "excessive_ttl" }),
     });
 
     await snap(baseUrl, path.join(DOCS_DIR, "mission-control-live.png"));

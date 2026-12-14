@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OrbitGuard-402 — Guarded x402 AI Agent Payments on Stellar</title>
+  <title>OrbitGuard-402 — Full Orbit Live Stellar Testnet Verifier &amp; Showcase</title>
   <style>
     :root {
       --bg: #050914;
@@ -48,7 +48,7 @@
     .pill-purple { background: rgba(167,139,250,0.16); color: var(--purple); border: 1px solid rgba(167,139,250,0.4); }
     .pill-red { background: rgba(244,63,94,0.16); color: var(--red); border: 1px solid rgba(244,63,94,0.4); }
     h1 { font-size: 2.1rem; letter-spacing: -0.025em; margin-bottom: 10px; }
-    .lead { color: #cbd5e1; max-width: 860px; font-size: 1rem; margin-bottom: 18px; }
+    .lead { color: #cbd5e1; max-width: 900px; font-size: 1rem; margin-bottom: 18px; }
     .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
     .btn {
       display: inline-block; padding: 10px 16px; border-radius: 9px; font-weight: 600;
@@ -65,20 +65,24 @@
       background: rgba(13,21,39,0.92); border: 1px solid var(--border);
       border-radius: 14px; padding: 18px;
     }
-    .card h2 { font-size: 1.04rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .mono { font-family: var(--mono); font-size: 0.8rem; word-break: break-all; }
+    .card h2 { font-size: 1.04rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mono { font-family: var(--mono); font-size: 0.79rem; word-break: break-all; }
     .muted { color: var(--muted); font-size: 0.84rem; }
     .big { font-size: 1.45rem; font-weight: 700; font-family: var(--mono); margin: 4px 0; }
     a { color: var(--sky); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    input {
+      flex: 1; background: #040710; color: #fff; border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 12px; font-family: var(--mono); font-size: 0.82rem;
+    }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(34,50,84,0.7); }
-    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
     pre {
       background: #040710; border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.78rem;
-      color: #cbd5e1; white-space: pre-wrap;
+      padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.77rem;
+      color: #cbd5e1; white-space: pre-wrap; max-height: 360px;
     }
     .drill-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
     .shot { width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-top: 8px; display: block; }
@@ -88,26 +92,25 @@
   <div class="wrap">
     <section class="hero">
       <div class="pill-row">
-        <span class="pill pill-sky">Stellar Hacks: Full Orbit 2026</span>
-        <span class="pill pill-green">CAP-71 V2 + x402 v2</span>
-        <span class="pill pill-amber">FeeBumpTransaction Gasless</span>
-        <span class="pill pill-purple">Native MCP Server</span>
+        <span class="pill pill-sky">Stellar Hacks: Full Orbit (Dec 15–29, 2026)</span>
+        <span class="pill pill-green">CAP-71 V2 + FeeBump Gasless</span>
+        <span class="pill pill-purple">Multi-Agent Sessions &amp; Human Approvals</span>
+        <span class="pill pill-amber">Zero-Code Reverse Proxy + On-Chain Verifier</span>
       </div>
       <h1>OrbitGuard-402</h1>
       <p class="lead">
-        Cryptographic <strong>Soroban Authorization-Entry Firewall</strong>, <strong>FeeBump-Sponsored x402 v2 Facilitator</strong>,
-        <strong>HTTP 402 Paywalled API Gateway</strong>, and <strong>MCP Server</strong> for Autonomous AI Agents on Stellar.
-        Decodes raw CAP-71 V2 &amp; V1 <code>HashIdPreimage</code> XDR <em>before</em> Ed25519 signing to block hidden sub-invocations,
-        over-budget 402 demands, excessive ledger TTLs, and cross-network phishing.
+        Production-grade security &amp; settlement infrastructure for autonomous AI agents on <strong>Stellar</strong>:
+        <strong>Multi-Agent Scoped Session Policies</strong>, <strong>Human-in-the-Loop Escalation Queue</strong>,
+        <strong>Zero-Code Guarded x402 Reverse Proxy</strong>, <strong>Zero-Trust On-Chain Receipt Verifier</strong>,
+        <strong>8-Rule CAP-71 V2 Soroban XDR Firewall</strong>, and an <strong>8-Tool MCP Server</strong>.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/YUELHE/orbitguard-x402" target="_blank">View GitHub Repository</a>
+        <a class="btn btn-primary" href="https://github.com/YUELHE/orbitguard-x402" target="_blank">GitHub Repository</a>
         <a class="btn" href="https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC" target="_blank">Native XLM SAC on Stellar Expert</a>
-        <button class="btn" onclick="verifyLiveChain()">Re-Verify Live Stellar Testnet Telemetry</button>
+        <button class="btn" onclick="verifyLiveChain()">Refresh Live Stellar Testnet Telemetry</button>
       </div>
     </section>
 
-    <!-- Live On-Chain Telemetry fetched directly from Stellar Testnet RPC + Horizon -->
     <div class="grid-4">
       <div class="card">
         <div class="muted">Live Soroban Testnet RPC</div>
@@ -115,14 +118,14 @@
         <div class="mono muted" id="rpcHealth">https://soroban-testnet.stellar.org</div>
       </div>
       <div class="card">
-        <div class="muted">AI Agent Gas Paid (Verified)</div>
+        <div class="muted">AI Agent Gas Paid</div>
         <div class="big" style="color:var(--green)">0 stroops</div>
-        <div class="mono muted" id="agentSummary">Exact 0.17 XLM spent across 3 txs</div>
+        <div class="mono muted">Exact 0.17 XLM spent across 3 txs</div>
       </div>
       <div class="card">
         <div class="muted">Facilitator Channel Gas</div>
         <div class="big" style="color:var(--sky)">0 stroops</div>
-        <div class="mono muted">Decoupled sequence channel signer</div>
+        <div class="mono muted">Decoupled sequence channel</div>
       </div>
       <div class="card">
         <div class="muted">FeeBump Sponsor Gas Paid</div>
@@ -131,127 +134,116 @@
       </div>
     </div>
 
-    <!-- Verified Settled Testnet Transactions -->
+    <!-- Verified In-Window Dec 15+ Settled Testnet Transactions -->
     <div class="card" style="margin-bottom:22px;">
-      <h2>Verified Live Stellar Testnet x402 Settlements <span class="pill pill-green">Real On-Chain Proofs</span></h2>
+      <h2>In-Window (Dec 15, 2026+) Verified Live Stellar Testnet Proofs <span class="pill pill-green">Horizon + RPC Verified</span></h2>
       <div class="muted" style="margin-bottom:12px;">
-        Generated by <code>npm run testnet:e2e</code> against live Stellar Testnet using <code>@stellar/stellar-sdk@17.5.0</code> + <code>@x402/stellar@2.34.0</code> with decoupled <code>FeeBumpTransaction</code> sponsorship.
+        Executed live during the official Stellar Hacks: Full Orbit submission period via <code>npm run full-orbit:e2e</code>. Click any transaction to inspect on Stellar Expert or verify directly against live Stellar Horizon below.
       </div>
       <table>
         <thead>
           <tr>
-            <th>Paid Endpoint</th>
+            <th>In-Window Feature Flow</th>
             <th>Amount</th>
-            <th>Transaction Hash (Click to Verify on Stellar Expert)</th>
-            <th>Latency</th>
+            <th>Testnet Tx Hash</th>
+            <th>Verify Live</th>
           </tr>
         </thead>
         <tbody id="txRows">
-          <tr><td colspan="4" class="muted">Loading verified Testnet proofs...</td></tr>
+          <tr><td colspan="4" class="muted">Loading Dec 15+ Full Orbit proofs...</td></tr>
         </tbody>
       </table>
       <div class="muted mono" id="accountsBar" style="margin-top:12px;"></div>
     </div>
 
-    <!-- Interactive 8-Rule Firewall Simulator & Live Mission Control Screenshot -->
+    <!-- Browser-Native Zero-Trust On-Chain Tx Verifier -->
+    <div class="card" style="margin-bottom:22px;">
+      <h2>Browser-Native Zero-Trust On-Chain Receipt Verifier <span class="pill pill-sky">Live Stellar Horizon API</span></h2>
+      <div class="muted" style="margin-bottom:10px;">
+        Queries <code>https://horizon-testnet.stellar.org/transactions/&lt;hash&gt;</code> directly from your browser to prove on-chain success, <code>FeeBumpTransaction</code> outer sponsor vs inner sequence channel, and exact fee charged.
+      </div>
+      <div style="display:flex; gap:10px; margin-bottom:12px;">
+        <input id="txInput" placeholder="Paste any 64-hex Stellar Testnet transaction hash..." />
+        <button class="btn btn-primary" onclick="verifySingleTx()">Verify Against Horizon</button>
+      </div>
+      <pre id="verifyOut">Click "Verify" on any transaction row above (or paste a Testnet tx hash) to run live zero-trust verification.</pre>
+    </div>
+
+    <!-- Firewall Simulator & Full Live Mission Control v2 Screenshot -->
     <div class="grid-2">
       <div class="card">
-        <h2>Interactive 8-Rule Soroban XDR Firewall Simulator <span class="pill pill-red">Try Live</span></h2>
-        <div class="muted">
-          Test how <code>OrbitGuardPolicyEngine</code> evaluates incoming CAP-71 V2 / V1 Soroban authorization preimages before the agent's Ed25519 key ever produces a signature:
-        </div>
+        <h2>Interactive Multi-Layer Guard &amp; Firewall Simulator <span class="pill pill-red">Try Live</span></h2>
+        <div class="muted">Inspect how OrbitGuard enforces Session Scopes, Human Escalation, Kill-Switch, and CAP-71 V2 Soroban XDR checks:</div>
         <div class="drill-btns">
-          <button class="btn btn-primary" onclick="simRule('valid')">Valid 0.05 XLM SAC Transfer</button>
-          <button class="btn btn-danger" onclick="simRule('overcharge')">Block: 50 XLM Rogue 402</button>
-          <button class="btn btn-danger" onclick="simRule('subinv')">Block: Hidden 999 XLM Sub-Invocation</button>
-          <button class="btn btn-danger" onclick="simRule('ttl')">Block: +5,000 Ledger TTL Replay</button>
-          <button class="btn btn-danger" onclick="simRule('cap71')">Block: CAP-71 Address Mismatch</button>
-          <button class="btn btn-danger" onclick="simRule('network')">Block: Mainnet Network-ID Phish</button>
+          <button class="btn btn-primary" onclick="simRule('auto')">Session Auto-Approve (0.05 XLM)</button>
+          <button class="btn" style="border-color:var(--amber);color:var(--amber);" onclick="simRule('escalate')">Human Escalation (202 Pending)</button>
+          <button class="btn btn-danger" onclick="simRule('killswitch')">Kill-Switch Revoked (403)</button>
+          <button class="btn btn-danger" onclick="simRule('subinv')">Block Hidden 999 XLM Sub-Call</button>
+          <button class="btn btn-danger" onclick="simRule('cap71')">Block CAP-71 Address Spoof</button>
+          <button class="btn btn-danger" onclick="simRule('ttl')">Block +5,000 Ledger TTL</button>
         </div>
-        <pre id="simOutput">Click any scenario above to inspect the exact OrbitGuard Firewall decision and decoded CAP-71 XDR fields.</pre>
+        <pre id="simOutput">Click any scenario above to inspect the exact OrbitGuard decision trace.</pre>
       </div>
 
       <div class="card">
-        <h2>Live Local Mission Control Dashboard <span class="pill pill-sky">npm start</span></h2>
-        <div class="muted">
-          Captured directly from a live local instance settling real Stellar Testnet x402 transactions and blocking adversarial XDR drills:
-        </div>
-        <img class="shot" src="./mission-control-live.png" alt="OrbitGuard-402 Live Mission Control Dashboard" />
+        <h2>Live Local Mission Control v2 Dashboard <span class="pill pill-sky">npm start</span></h2>
+        <div class="muted">Captured directly from a live local instance running Multi-Agent Sessions, Pending Human Approval Queue, Reverse Proxy &amp; Firewall Audit Trail:</div>
+        <img class="shot" src="./mission-control-live.png" alt="OrbitGuard-402 Full Orbit Mission Control v2" />
       </div>
     </div>
 
     <div class="card">
-      <h2>Run Locally in 30 Seconds (Zero Mainnet Gas / Zero Rust Required)</h2>
+      <h2>Reproduce Everything Locally in 30 Seconds</h2>
       <pre>git clone https://github.com/YUELHE/orbitguard-x402.git
 cd orbitguard-x402
 npm install
-npm test             # 9/9 unit, CAP-71 V2, FeeBump, HTTP 402, MCP & CLI tests
-npm run testnet:e2e  # Auto-funds 4 Testnet wallets via Friendbot & settles 3 live FeeBump x402 txs
-npm start            # Opens interactive Mission Control at http://127.0.0.1:4020
-npm run mcp          # Starts stdio Model Context Protocol (MCP) Server for AI agents</pre>
+npm test                # 14/14 unit &amp; integration tests (CAP-71, sessions, approvals, proxy, MCP, CLI)
+npm run full-orbit:e2e  # Live 4-wallet Testnet proof: Session + Reverse Proxy + Human Approval + On-Chain Verifier
+npm start               # Opens Mission Control v2 + Reverse Proxy at http://127.0.0.1:4020
+npm run cli -- verify-tx &lt;txHash&gt; --require-feebump</pre>
     </div>
   </div>
 
   <script>
     const SCENARIOS = {
-      valid: {
-        decision: "ALLOW",
-        rule: "ALL_CHECKS_PASSED",
-        cap71Version: "v2-with-address",
-        sep41Transfer: {
-          assetContract: "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
-          symbol: "XLM",
-          amountFormatted: "0.05",
-          amountStroops: "500000"
-        },
-        totalSubInvocations: 0,
-        ledgerDelta: 12,
-        verdict: "All 8 firewall rules passed. Ed25519 signature released to Facilitator for FeeBump gasless settlement."
-      },
-      overcharge: {
-        decision: "DENY",
-        rule: "PER_TX_CAP_EXCEEDED",
-        requested: "50.0 XLM (500,000,000 stroops)",
-        policyMaxPerTx: "0.5 XLM (5,000,000 stroops)",
-        verdict: "Blocked BEFORE signing. Rogue HTTP 402 overcharge neutralized with zero funds lost."
-      },
-      subinv: {
-        decision: "DENY",
-        rule: "HIDDEN_SUB_INVOCATION",
-        rootCall: "transfer(agent -> merchant, 0.01 XLM)",
-        hiddenSubInvocation: "transfer(agent -> attacker, 999.0 XLM)",
-        totalSubInvocations: 1,
-        verdict: "Blocked BEFORE signing. Recursive SorobanAuthorizedInvocation inspector detected piggybacked drain."
-      },
-      ttl: {
-        decision: "DENY",
-        rule: "EXPIRATION_TTL_TOO_LONG",
-        requestedLedgerDelta: 5000,
-        policyMaxExpirationLedgers: 30,
-        verdict: "Blocked BEFORE signing. Prevents hours-long delayed signature replay attacks."
-      },
-      cap71: {
-        decision: "DENY",
-        rule: "CAP71_ADDRESS_MISMATCH",
-        cap71Version: "v2-with-address",
-        reason: "CAP-71 preimage embedded ScAddress does not match guarded agent signer address.",
-        verdict: "Blocked BEFORE signing."
-      },
-      network: {
-        decision: "DENY",
-        rule: "NETWORK_ID_MISMATCH",
-        receivedNetworkId: "7ac33997544e... (Public Global Stellar Network)",
-        expectedNetworkId: "cee0302d5984... (Test SDF Network)",
-        verdict: "Blocked BEFORE signing. Cross-network mainnet signature phishing prevented."
-      }
+      auto: { layer: "SESSION_POLICY + XDR_FIREWALL", session: "research-agent", decision: "ALLOW", amount: "0.05 XLM (<= 0.06 auto-cap)", feeSponsor: "FeeBumpSponsor (0 gas for agent)" },
+      escalate: { layer: "HUMAN_IN_THE_LOOP", httpStatus: 202, session: "research-agent", decision: "ESCALATE", rule: "HUMAN_APPROVAL_REQUIRED", amount: "0.10 XLM (> 0.06 auto-cap, <= 0.20 ceiling)", signaturesCreated: 0, action: "Queued for operator Approve & Settle or Reject" },
+      killswitch: { layer: "SESSION_POLICY", httpStatus: 403, session: "research-agent", decision: "DENY", rule: "SESSION_REVOKED", reason: "Session immediately terminated by operator kill-switch." },
+      subinv: { layer: "SOROBAN_XDR_FIREWALL", decision: "DENY", rule: "HIDDEN_SUB_INVOCATION", totalSubInvocations: 1, hiddenCall: "transfer(agent -> attacker, 999 XLM)", signaturesCreated: 0 },
+      cap71: { layer: "SOROBAN_XDR_FIREWALL", cap71Version: "v2-with-address", decision: "DENY", rule: "CAP71_ADDRESS_MISMATCH", reason: "Embedded CAP-71 preimage address != guarded signer address." },
+      ttl: { layer: "SOROBAN_XDR_FIREWALL", decision: "DENY", rule: "EXPIRATION_TTL_TOO_LONG", requestedDeltaLedgers: 5000, maxExpirationLedgers: 30 }
     };
+    const simRule = (k) => { document.getElementById("simOutput").textContent = JSON.stringify(SCENARIOS[k], null, 2); };
 
-    function simRule(key) {
-      document.getElementById("simOutput").textContent = JSON.stringify(SCENARIOS[key], null, 2);
+    async function verifySingleTx(hashArg) {
+      const h = (hashArg || document.getElementById("txInput").value).trim();
+      if (!h) return;
+      document.getElementById("txInput").value = h;
+      document.getElementById("verifyOut").textContent = "Querying live Stellar Testnet Horizon for " + h + "...";
+      try {
+        const r = await fetch(`https://horizon-testnet.stellar.org/transactions/${h}`);
+        if (!r.ok) throw new Error(`Horizon returned HTTP ${r.status}`);
+        const tx = await r.json();
+        const isFeeBump = Boolean(tx.fee_bump_transaction);
+        const report = {
+          verifiedOnLiveHorizon: tx.successful === true,
+          txHash: tx.hash,
+          ledger: tx.ledger,
+          createdAt: tx.created_at,
+          isFeeBumpTransaction: isFeeBump,
+          outerFeeSponsor: tx.fee_account,
+          innerChannelSource: tx.source_account,
+          feeChargedStroops: tx.fee_charged,
+          feeChargedXlm: (Number(tx.fee_charged) / 1e7).toFixed(7),
+          stellarExpertUrl: `https://stellar.expert/explorer/testnet/tx/${tx.hash}`
+        };
+        document.getElementById("verifyOut").textContent = JSON.stringify(report, null, 2);
+      } catch (e) {
+        document.getElementById("verifyOut").textContent = "Error: " + e.message;
+      }
     }
 
     async function verifyLiveChain() {
-      // 1. Live Soroban RPC health directly from Stellar Testnet
       try {
         const rpcRes = await fetch("https://soroban-testnet.stellar.org", {
           method: "POST",
@@ -259,31 +251,27 @@ npm run mcp          # Starts stdio Model Context Protocol (MCP) Server for AI a
           body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getHealth" })
         });
         const rpcData = await rpcRes.json();
-        document.getElementById("liveLedger").textContent =
-          "#" + (rpcData?.result?.latestLedger || "Healthy");
-        document.getElementById("rpcHealth").textContent =
-          `Status: ${rpcData?.result?.status || "ok"} (live RPC)`;
+        document.getElementById("liveLedger").textContent = "#" + (rpcData?.result?.latestLedger || "Healthy");
+        document.getElementById("rpcHealth").textContent = `Status: ${rpcData?.result?.status || "ok"} (live RPC)`;
       } catch {
         document.getElementById("liveLedger").textContent = "Testnet RPC";
       }
 
-      // 2. Load verified TESTNET_PROOFS.json (copied into docs/)
       try {
-        const proofRes = await fetch("./TESTNET_PROOFS.json");
+        const proofRes = await fetch("./TESTNET_PROOFS_FULL_ORBIT.json");
         const proofs = await proofRes.json();
         const gas = Number(proofs.accountingProof.feeBumpSponsorGasPaidStroops) / 1e7;
         document.getElementById("bumpGas").textContent = gas.toFixed(6) + " XLM";
 
         document.getElementById("txRows").innerHTML = proofs.settledTransactions.map((t) => `
           <tr>
-            <td><code>${t.endpoint}</code></td>
+            <td><strong>${t.flow}</strong><br><code class="muted">${t.endpoint}</code></td>
             <td><strong>${t.amountXlm} XLM</strong></td>
-            <td class="mono"><a href="${t.explorerUrl}" target="_blank">${t.txHash}</a></td>
-            <td>${t.elapsedMs} ms</td>
+            <td class="mono"><a href="${t.explorerUrl}" target="_blank">${t.txHash.slice(0,22)}...</a><br><span class="muted">Ledger #${t.verifiedLedger} &middot; FeeBump: ${t.isFeeBump}</span></td>
+            <td><button class="btn" style="padding:5px 10px;font-size:0.76rem;" onclick="verifySingleTx('${t.txHash}')">Verify</button></td>
           </tr>
         `).join("");
 
-        // Live-verify Agent & Merchant Testnet balances from Horizon!
         const [aAcc, mAcc] = await Promise.all([
           fetch(`https://horizon-testnet.stellar.org/accounts/${proofs.accounts.agent.publicKey}`).then((r) => r.json()).catch(() => null),
           fetch(`https://horizon-testnet.stellar.org/accounts/${proofs.accounts.merchant.publicKey}`).then((r) => r.json()).catch(() => null),
@@ -293,9 +281,9 @@ npm run mcp          # Starts stdio Model Context Protocol (MCP) Server for AI a
         document.getElementById("accountsBar").innerHTML =
           `Live Horizon Check &rarr; Agent: <a target="_blank" href="${proofs.accounts.agent.explorerUrl}">${proofs.accounts.agent.publicKey.slice(0,10)}...</a> (${aBal ? aBal + " XLM" : "verified"}) &middot; ` +
           `Merchant: <a target="_blank" href="${proofs.accounts.merchant.explorerUrl}">${proofs.accounts.merchant.publicKey.slice(0,10)}...</a> (${mBal ? mBal + " XLM" : "verified"}) &middot; ` +
-          `FeeBump Sponsor: <a target="_blank" href="${proofs.accounts.feeBumpSponsor.explorerUrl}">${proofs.accounts.feeBumpSponsor.publicKey.slice(0,10)}...</a>`;
-      } catch (e) {
-        document.getElementById("txRows").innerHTML = `<tr><td colspan="4" class="muted">See TESTNET_PROOFS.json in repository.</td></tr>`;
+          `FeeBump Sponsor: <a target="_blank" href="${proofs.accounts.feeBumpSponsor.explorerUrl}">${proofs.accounts.feeBumpSponsor.publicKey.slice(0,10)}...</a> &middot; Generated: ${proofs.generatedAt}`;
+      } catch {
+        document.getElementById("txRows").innerHTML = `<tr><td colspan="4" class="muted">See TESTNET_PROOFS_FULL_ORBIT.json in repository.</td></tr>`;
       }
     }
 

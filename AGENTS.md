@@ -1,51 +1,63 @@
 # AGENTS.md — OrbitGuard-402
 
-This repository is engineered to be natively usable and verifiable by both human judges and autonomous AI coding/payment agents.
+This repository is designed for both human reviewers and autonomous AI coding/payment agents on **Stellar (`stellar:testnet` / `stellar:pubnet`)**.
 
-## Project Summary
+## Baseline vs. Official Submission-Window Additions (`Stellar Hacks: Full Orbit`)
 
-**OrbitGuard-402** is a cryptographic **Soroban Authorization-Entry Firewall**, **Fee-Sponsored x402 v2 Facilitator**, **HTTP `402 Payment Required` Paywalled API Gateway**, and **Model Context Protocol (MCP) Server** built on **Stellar (`@stellar/stellar-sdk` v17 + `@x402/stellar` v2)**.
-
-It solves the core safety problem of agentic commerce on Stellar: standard SEP-43 Ed25519 signers blindly sign any `HashIdPreimage` XDR handed to them. `OrbitGuard-402` decodes the raw `xdr.HashIdPreimage` (`envelopeTypeSorobanAuthorization`) **before** signing and enforces 8 deterministic firewall rules:
-
-1. **Network ID Verification** (`NETWORK_ID_MISMATCH`) — prevents cross-network signature phishing.
-2. **Nonce Replay Protection** (`NONCE_REPLAY`) — rejects duplicate Soroban authorization nonces.
-3. **Zero Hidden Sub-Invocations** (`HIDDEN_SUB_INVOCATION`) — inspects the full `SorobanAuthorizedInvocation` tree and blocks piggybacked contract drains.
-4. **Strict SEP-41 `transfer(from, to, amount)` Enforcement** (`NON_TRANSFER_INVOCATION`) — blocks arbitrary contract calls.
-5. **Payer Binding** (`PAYER_MISMATCH`) — guarantees `from === signer.address`.
-6. **Asset Contract Allowlist** (`UNAPPROVED_ASSET`) — restricts signing to approved SEP-41 contracts (Native XLM SAC, Circle USDC SAC, etc.).
-7. **Recipient Allowlist / Blocklist** (`BLOCKED_RECIPIENT` / `UNAPPROVED_RECIPIENT`).
-8. **Per-Tx Cap, Rolling Window Budget Cap & Ledger Expiration TTL Bound** (`PER_TX_CAP_EXCEEDED`, `WINDOW_BUDGET_EXCEEDED`, `ALREADY_EXPIRED_AUTH`, `EXPIRATION_TTL_TOO_LONG`).
+- **Pre-Submission Baseline (`v0.1.0-pre-hackathon-baseline`, Dec 12, 2026 — commits `d78e26f`..`4f4693a`)**:
+  - Core CAP-71 V2 + V1 Soroban XDR Inspector (`src/guard/xdrInspector.js`), 8-rule Policy Engine (`src/guard/policyEngine.js`), Guarded SEP-43 Signer (`src/guard/guardedSigner.js`), basic FeeBump x402 Facilitator, 4 paid APIs, 5-tool MCP server, and initial Mission Control UI.
+- **Built Strictly During Official Submission Window (`Dec 15, 2026+`, commits after `v0.1.0-pre-hackathon-baseline`)**:
+  1. **Atomic Persistent State Store (`src/storage/stateStore.js`)**: persists rolling spend windows, seen Soroban nonces (cross-restart replay defense), multi-agent sessions, approval tickets, receipts, and audit logs.
+  2. **Multi-Agent Scoped Session Policies & Kill-Switch (`src/sessions/sessionManager.js`)**: least-privilege per-agent path prefixes, auto-approve ceilings, escalation tiers, rolling session budgets, and instant revocation.
+  3. **Human-in-the-Loop Escalation Approval Queue (`src/approvals/approvalQueue.js`)**: borderline payments pause with `0` signatures created (`HTTP 202 PENDING_HUMAN_APPROVAL`) until an operator clicks Approve & Settle or Reject.
+  4. **Zero-Code-Change Guarded x402 Reverse Proxy (`src/proxy/x402ReverseProxy.js`)**: language-agnostic `/proxy?target=<url>` endpoint so any `curl`, Python, Go, or Rust AI agent can safely pay Stellar x402 APIs without importing `@x402/stellar`.
+  5. **Zero-Trust On-Chain Stellar Receipt & FeeBump Verifier (`src/verifier/receiptVerifier.js`)**: independently queries live Stellar Horizon & Soroban RPC to cryptographically verify `FeeBumpTransaction` gas sponsorship and exact SEP-41 SAC `transfer(from, to, amount)` settlement.
+  6. **Live SDEX Multi-Asset Pricer (`src/pricing/sdexPricer.js`)**: quotes USD-priced endpoints across Native XLM SAC and Circle USDC SAC using live Horizon `/order_book`.
+  7. **Expanded 8-Tool MCP Server, Extended CLI (`verify-tx`, `quote`), Mission Control v2 UI, 14+ Automated Tests, and Fresh Dec 15+ On-Chain Testnet Proofs (`TESTNET_PROOFS_FULL_ORBIT.json`)**.
 
 ## Quick Commands (For Humans & AI Agents)
 
 ```bash
-# 1. Install dependencies (Node.js >= 22.12 required)
+# 1. Install (Node.js >= 22.12.0; zero Rust/Cargo or mainnet funds required)
 npm install
 
-# 2. Run unit & integration test suite (no network keys needed)
+# 2. Run all 14 unit & integration tests
 npm test
 
-# 3. Run full live Stellar Testnet E2E proof (auto-funds 3 fresh wallets via Friendbot,
-#    executes real fee-sponsored Soroban SAC x402 settlements, verifies 0-gas agent spend,
-#    runs 4 firewall attack blocks, and writes TESTNET_PROOFS.json)
-npm run testnet:e2e
+# 3. Run the Dec 15+ Full Orbit live Stellar Testnet E2E proof:
+#    - Auto-funds 4 fresh Testnet wallets (Agent, Facilitator, FeeBumpSponsor, Merchant)
+#    - Settles live Session Auto-Approve + Reverse Proxy + Human-Approved Escalation txs
+#    - Tests instant Session Kill-Switch (HTTP 403 SESSION_REVOKED)
+#    - Verifies all 3 live FeeBump txs against live Horizon + Soroban RPC
+npm run full-orbit:e2e
 
-# 4. Launch interactive Mission Control Web UI + Facilitator + Paid APIs on http://127.0.0.1:4020
+# 4. Launch Mission Control v2 + Reverse Proxy + Paid APIs on http://127.0.0.1:4020
 npm start
 
-# 5. Launch stdio Model Context Protocol (MCP) Server for Claude / Antigravity / Cursor
-npm run mcp
-
-# 6. Run standalone CLI for Soroban RPC health, active policy, or raw XDR auditing
+# 5. Standalone CLI commands
 npm run cli -- health
 npm run cli -- policy
+npm run cli -- quote 0.05
+npm run cli -- verify-tx <64-hex-tx-hash> --require-feebump
 npm run cli -- inspect <base64-preimage-xdr>
+
+# 6. Stdio MCP Server (8 tools)
+npm run mcp
 ```
 
-## MCP Server Configuration
+## Zero-Code Reverse Proxy Example (Works from `curl` / Python / Any Language)
 
-Add to any MCP client (`claude_desktop_config.json`, Cursor, Antigravity):
+```bash
+# Auto-approved under research-agent (0.02 XLM <= 0.06 XLM cap) -> HTTP 200 + X-OrbitGuard-Tx-Hash
+curl -i -H "X-OrbitGuard-Session: research-agent" \
+  "http://127.0.0.1:4020/proxy?target=http%3A%2F%2F127.0.0.1%3A4020%2Fapi%2Fv1%2Fagent%2Falpha"
+
+# Escalated to Human Approval (0.10 XLM > 0.06 XLM cap) -> HTTP 202 PENDING_HUMAN_APPROVAL
+curl -i -X POST -H "Content-Type: application/json" -H "X-OrbitGuard-Session: research-agent" \
+  -d '{}' "http://127.0.0.1:4020/proxy?target=http%3A%2F%2F127.0.0.1%3A4020%2Fapi%2Fv1%2Fxdr%2Faudit"
+```
+
+## MCP Server Configuration (8 Exposed Tools)
 
 ```json
 {
@@ -55,31 +67,11 @@ Add to any MCP client (`claude_desktop_config.json`, Cursor, Antigravity):
       "args": ["src/mcp/server.js"],
       "env": {
         "STELLAR_NETWORK": "stellar:testnet",
-        "AUTO_FUND_TESTNET": "true",
-        "MAX_PER_TX_STROOPS": "5000000",
-        "MAX_WINDOW_BUDGET_STROOPS": "25000000"
+        "AUTO_FUND_TESTNET": "true"
       }
     }
   }
 }
 ```
 
-### Exposed MCP Tools
-- `orbitguard_policy_status` — inspect active spending policy, remaining rolling budget, and allow/deny counters.
-- `orbitguard_update_policy` — dynamically update per-tx caps, rolling budget caps, max ledger TTL, and recipient allowlists/blocklists.
-- `orbitguard_inspect_xdr` — decode and dry-run audit any base64 Soroban `HashIdPreimage` XDR without signing.
-- `orbitguard_fetch_402` — autonomously call an HTTP `402 Payment Required` endpoint on Stellar with firewall protection and gasless Facilitator settlement.
-- `orbitguard_receipts` — retrieve verified on-chain Stellar receipts (with `stellar.expert` URLs) and firewall audit entries.
-
-## Repository Map
-
-- `src/guard/xdrInspector.js` — pure `@stellar/stellar-sdk` v17 `HashIdPreimage` XDR decoder & sub-invocation tree counter.
-- `src/guard/policyEngine.js` — deterministic 8-rule spending firewall & audit trail.
-- `src/guard/guardedSigner.js` — drop-in SEP-43 `ClientStellarSigner` wrapper for `@x402/stellar`.
-- `src/facilitator/facilitatorService.js` — x402 v2 Fee-Sponsored Facilitator (`/facilitator/supported`, `/verify`, `/settle`).
-- `src/gateway/paywallMiddleware.js` — HTTP `402 Payment Required` middleware & 4 live Stellar endpoints.
-- `src/agent/guardedFetch.js` — autonomous x402 HTTP fetch client (`x402Client` + `x402HTTPClient` + `ExactStellarScheme`).
-- `src/mcp/server.js` — stdio JSON-RPC 2.0 MCP server.
-- `src/server.js` & `public/index.html` — Mission Control dashboard & control API.
-- `scripts/run_testnet_e2e.mjs` — reproducible live Stellar Testnet verification script.
-- `TESTNET_PROOFS.json` — verified live Stellar Testnet contract IDs, accounts, and transaction hashes.
+Tools: `orbitguard_policy_status`, `orbitguard_update_policy`, `orbitguard_inspect_xdr`, `orbitguard_fetch_402`, `orbitguard_receipts`, `orbitguard_sessions`, `orbitguard_approvals`, `orbitguard_verify_tx`.

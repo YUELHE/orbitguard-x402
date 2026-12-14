@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OrbitGuard-402 — Guarded x402 Agent Payments on Stellar</title>
+  <title>OrbitGuard-402 — Guarded x402 Agent Payments, Sessions &amp; Approvals on Stellar</title>
   <style>
     :root {
       --bg: #070b14;
@@ -28,12 +28,12 @@
       min-height: 100vh;
       line-height: 1.5;
     }
-    .container { max-width: 1240px; margin: 0 auto; padding: 24px 20px 60px; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px 20px 60px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+      gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
     }
-    .brand h1 { font-size: 1.65rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.65rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .badge {
       font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
       text-transform: uppercase; letter-spacing: 0.06em;
@@ -42,62 +42,59 @@
     .badge-green { background: rgba(34,197,94,0.16); color: var(--green); border: 1px solid rgba(34,197,94,0.4); }
     .badge-red { background: rgba(244,63,94,0.16); color: var(--red); border: 1px solid rgba(244,63,94,0.4); }
     .badge-amber { background: rgba(245,158,11,0.16); color: var(--amber); border: 1px solid rgba(245,158,11,0.4); }
-    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
-    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .badge-purple { background: rgba(167,139,250,0.16); color: var(--purple); border: 1px solid rgba(167,139,250,0.4); }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
     button {
       cursor: pointer; border: 1px solid var(--border); background: var(--panel-2);
-      color: var(--text); padding: 9px 14px; border-radius: 8px; font-weight: 600;
-      font-size: 0.86rem; transition: all 0.15s ease;
+      color: var(--text); padding: 8px 13px; border-radius: 8px; font-weight: 600;
+      font-size: 0.84rem; transition: all 0.15s ease;
     }
     button:hover { border-color: var(--accent); transform: translateY(-1px); }
     button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
     .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+    .btn-green { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.55); color: #86efac; }
     .btn-danger { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.5); color: #fda4af; }
-    .btn-danger:hover { background: rgba(244,63,94,0.24); border-color: var(--red); }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; margin-bottom: 18px; }
     .card {
       background: rgba(15, 23, 42, 0.92); border: 1px solid var(--border);
       border-radius: 14px; padding: 18px; box-shadow: 0 8px 30px rgba(0,0,0,0.25);
     }
-    .card h2 { font-size: 1.02rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .mono { font-family: var(--mono); font-size: 0.8rem; word-break: break-all; }
-    .muted { color: var(--muted); font-size: 0.84rem; }
+    .card h2 { font-size: 1rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mono { font-family: var(--mono); font-size: 0.78rem; word-break: break-all; }
+    .muted { color: var(--muted); font-size: 0.83rem; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    .big-num { font-size: 1.35rem; font-weight: 700; font-family: var(--mono); color: #fff; }
 
-    .stat-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed rgba(35,50,82,0.7); font-size: 0.86rem; }
-    .stat-row:last-child { border-bottom: none; }
-    .big-num { font-size: 1.45rem; font-weight: 700; font-family: var(--mono); color: #fff; }
-
-    .endpoint-item {
+    .item-box {
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
       padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
-    .endpoint-item.rogue { border-color: rgba(244,63,94,0.45); background: rgba(244,63,94,0.06); }
-    .attack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .item-box.rogue { border-color: rgba(244,63,94,0.45); background: rgba(244,63,94,0.06); }
+    .item-box.pending { border-color: rgba(245,158,11,0.55); background: rgba(245,158,11,0.07); }
+    .attack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .policy-form { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px; }
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
-    input {
+    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
       width: 100%; background: #070b14; color: #fff; border: 1px solid var(--border);
-      border-radius: 7px; padding: 8px 10px; font-family: var(--mono); font-size: 0.84rem;
+      border-radius: 7px; padding: 8px 10px; font-family: var(--mono); font-size: 0.83rem;
     }
-
     pre {
       background: #050811; border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px; overflow-x: auto; max-height: 360px; font-family: var(--mono);
-      font-size: 0.78rem; color: #cbd5e1; white-space: pre-wrap;
+      padding: 13px; overflow-x: auto; max-height: 300px; font-family: var(--mono);
+      font-size: 0.76rem; color: #cbd5e1; white-space: pre-wrap;
     }
     .log-item {
-      padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem;
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.81rem;
       border: 1px solid var(--border); background: #0a1020;
     }
     .log-item.allow { border-left: 3px solid var(--green); }
     .log-item.deny { border-left: 3px solid var(--red); }
-
-    .progress-bar { height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .progress-bar { height: 7px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 8px 0; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--purple)); transition: width 0.3s ease; }
   </style>
 </head>
@@ -108,96 +105,115 @@
         <h1>
           OrbitGuard-402
           <span class="badge badge-sky" id="netBadge">stellar:testnet</span>
-          <span class="badge badge-green">Gasless x402 v2</span>
+          <span class="badge badge-green">FeeBump Gasless</span>
+          <span class="badge badge-purple">Multi-Agent + Proxy + Verifier</span>
         </h1>
         <div class="subtitle">
-          Cryptographic Soroban Authorization-Entry Firewall, Fee-Sponsored Facilitator &amp; MCP Server for Autonomous AI Agents on Stellar
+          CAP-71 V2 Soroban XDR Firewall &middot; Scoped Agent Sessions &middot; Human-in-the-Loop Approvals &middot; Zero-Code x402 Reverse Proxy &middot; Zero-Trust On-Chain Verifier
         </div>
       </div>
       <div class="header-actions">
         <span class="mono muted" id="ledgerSeq">Ledger: ...</span>
-        <button id="fundBtn" onclick="fundWallets()">Fund Testnet Wallets (Friendbot)</button>
-        <button onclick="refreshStatus()">Refresh Telemetry</button>
+        <button id="fundBtn" onclick="fundWallets()">Fund Testnet (Friendbot)</button>
+        <button onclick="refreshStatus()">Refresh</button>
       </div>
     </header>
 
-    <!-- Wallets & Contracts -->
-    <div class="grid-3">
+    <!-- 4-Wallet Decoupled FeeBump Telemetry -->
+    <div class="grid-4">
       <div class="card">
         <h2>AI Agent Wallet <span class="badge badge-sky">0 Gas Paid</span></h2>
         <div class="big-num" id="agentBal">... XLM</div>
         <div class="mono muted" id="agentAddr" style="margin-top:6px;"></div>
-        <div class="muted" style="margin-top:8px;">Signs SEP-43 Soroban Auth Entries ONLY after passing all 8 firewall checks.</div>
       </div>
       <div class="card">
-        <h2>Facilitator Sponsor <span class="badge badge-amber">Pays Soroban Fees</span></h2>
+        <h2>Facilitator Channel <span class="badge badge-green">0 Gas Paid</span></h2>
         <div class="big-num" id="facBal">... XLM</div>
         <div class="mono muted" id="facAddr" style="margin-top:6px;"></div>
-        <div class="muted" style="margin-top:8px;">Wraps client-signed auth entries into fee-sponsored Soroban transactions.</div>
       </div>
       <div class="card">
-        <h2>API Merchant &amp; SAC <span class="badge badge-green">SEP-41 Native</span></h2>
+        <h2>FeeBump Sponsor <span class="badge badge-amber">Pays 100% Fees</span></h2>
+        <div class="big-num" id="bumpBal">... XLM</div>
+        <div class="mono muted" id="bumpAddr" style="margin-top:6px;"></div>
+      </div>
+      <div class="card">
+        <h2>API Merchant &amp; SAC <span class="badge badge-green">SEP-41</span></h2>
         <div class="big-num" id="merchBal">... XLM</div>
         <div class="mono muted" id="merchAddr" style="margin-top:6px;"></div>
-        <div class="mono muted" id="sacAddr" style="margin-top:6px;"></div>
       </div>
     </div>
 
-    <!-- Live x402 API Calls + Firewall Controls -->
+    <!-- Multi-Agent Sessions + Human-in-the-Loop Approval Queue -->
     <div class="grid-2">
       <div class="card">
-        <h2>1. Live Stellar Testnet x402 Paid APIs <span class="badge badge-green">Real On-Chain Tx</span></h2>
-        <div class="muted" style="margin-bottom:12px;">
-          Clicking any button triggers the full HTTP <code>402 Payment Required</code> &rarr; Soroban simulation &rarr; XDR Firewall &rarr; Fee-Sponsored Testnet settlement &rarr; <code>200 OK</code> loop.
+        <h2>1. Multi-Agent Scoped Sessions &amp; Kill-Switch <span class="badge badge-purple" id="sessCount">0</span></h2>
+        <div class="muted" style="margin-bottom:10px;">
+          Each AI agent runs under least-privilege path prefixes, auto-approve ceiling, escalation tier, rolling budget, and instant revoke.
+        </div>
+        <div id="sessionsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Human-in-the-Loop Escalation Queue <span class="badge badge-amber" id="pendingCount">0 Pending</span></h2>
+        <div class="muted" style="margin-bottom:10px;">
+          Calls above a session's auto-approve cap pause here with <strong>0 signatures created</strong> until an operator clicks Approve or Reject.
+        </div>
+        <div id="approvalsList"><div class="muted">No pending escalations. Try calling <code>POST /api/v1/xdr/audit</code> (0.10 XLM) under <code>research-agent</code> (0.06 XLM auto-cap)!</div></div>
+      </div>
+    </div>
+
+    <!-- Live Paid APIs / Reverse Proxy + On-Chain Verifier & Policy -->
+    <div class="grid-2">
+      <div class="card">
+        <h2>3. Live Paid APIs &amp; Zero-Code Reverse Proxy <span class="badge badge-green">Real On-Chain Tx</span></h2>
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:12px;">
+          <label style="margin:0; white-space:nowrap;">Active Agent Session:</label>
+          <select id="activeSessionSelect"></select>
         </div>
         <div id="endpointsList"></div>
 
-        <h2 style="margin-top:18px;">2. Adversarial XDR Firewall Drills <span class="badge badge-red">Zero Signatures Leaked</span></h2>
-        <div class="muted">Synthesizes hostile Soroban <code>HashIdPreimage</code> XDR payloads and proves <code>OrbitGuardSigner</code> blocks them before Ed25519 signing.</div>
+        <h2 style="margin-top:16px;">4. Adversarial XDR Firewall Drills <span class="badge badge-red">Zero Signatures Leaked</span></h2>
         <div class="attack-grid">
-          <button class="btn-danger" onclick="runAttack('hidden_sub_invocation')">Block Hidden Sub-Invocation (999 XLM Drain)</button>
-          <button class="btn-danger" onclick="runAttack('excessive_ttl')">Block Excessive TTL (+5,000 Ledgers)</button>
-          <button class="btn-danger" onclick="runAttack('unapproved_asset')">Block Unapproved Asset Contract</button>
-          <button class="btn-danger" onclick="runAttack('wrong_network')">Block Mainnet Network-ID Phishing</button>
+          <button class="btn-danger" onclick="runAttack('hidden_sub_invocation')">Block Hidden Sub-Invocation</button>
+          <button class="btn-danger" onclick="runAttack('excessive_ttl')">Block +5,000 Ledger TTL</button>
+          <button class="btn-danger" onclick="runAttack('unapproved_asset')">Block Unapproved Asset</button>
+          <button class="btn-danger" onclick="runAttack('wrong_network')">Block Mainnet Phishing</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>3. Active Spending Policy &amp; Rolling Budget <span class="badge badge-sky" id="policyCounters">0 Allow / 0 Deny</span></h2>
-        <div class="stat-row">
-          <span>Rolling Window Spent / Budget Cap</span>
-          <strong class="mono" id="budgetSummary">0 / 2.5 XLM</strong>
+        <h2>5. Zero-Trust On-Chain Stellar Receipt Verifier <span class="badge badge-sky">Horizon + RPC</span></h2>
+        <div class="muted" style="margin-bottom:8px;">
+          Paste any Stellar Testnet tx hash to independently verify FeeBump gas sponsorship &amp; SEP-41 transfer settlement:
         </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input id="verifyHashInput" placeholder="64-hex Stellar Testnet tx hash..." />
+          <button class="btn-primary" onclick="verifyTx()">Verify</button>
+        </div>
+
+        <h2>6. Global Spending Policy <span class="badge badge-sky" id="policyCounters">0 Allow / 0 Deny</span></h2>
+        <div class="muted">Rolling Spend: <strong class="mono" id="budgetSummary">0 / 2.5 XLM</strong></div>
         <div class="progress-bar"><div class="progress-fill" id="budgetFill" style="width:0%"></div></div>
         <div class="policy-form">
-          <div>
-            <label>Max Per-Tx (XLM)</label>
-            <input id="inMaxPerTx" type="number" step="0.05" value="0.5" />
-          </div>
-          <div>
-            <label>Rolling Window Cap (XLM)</label>
-            <input id="inMaxBudget" type="number" step="0.5" value="2.5" />
-          </div>
-          <div>
-            <label>Max Expiration TTL (Ledgers)</label>
-            <input id="inMaxTtl" type="number" step="1" value="30" />
-          </div>
+          <div><label>Max Per-Tx (XLM)</label><input id="inMaxPerTx" type="number" step="0.05" value="0.5" /></div>
+          <div><label>Window Cap (XLM)</label><input id="inMaxBudget" type="number" step="0.5" value="2.5" /></div>
+          <div><label>Max TTL (Ledgers)</label><input id="inMaxTtl" type="number" step="1" value="30" /></div>
         </div>
-        <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
-          <button class="btn-primary" onclick="updatePolicy()">Save Firewall Policy</button>
+        <div style="margin-top:10px; display:flex; gap:10px; align-items:center;">
+          <button class="btn-primary" onclick="updatePolicy()">Save Policy</button>
           <span class="muted" id="policyMsg"></span>
         </div>
 
-        <h2 style="margin-top:18px;">Live Execution Output &amp; Decoded XDR</h2>
-        <pre id="outputBox">Ready. Click a Stellar Testnet x402 API button or Firewall Drill to inspect real execution telemetry.</pre>
+        <h2 style="margin-top:16px;">Live Execution Telemetry</h2>
+        <pre id="outputBox">Ready. Select an agent session and trigger a live Stellar Testnet x402 call, Reverse Proxy call, or Firewall Drill.</pre>
       </div>
     </div>
 
-    <!-- On-Chain Receipts & Firewall Audit Log -->
+    <!-- Receipts & Audit Log -->
     <div class="grid-2">
       <div class="card">
         <h2>Verified Stellar Testnet Receipts <span class="badge badge-green" id="receiptCount">0</span></h2>
-        <div id="receiptsList"><div class="muted">No settled transactions yet. Trigger a paid API call above!</div></div>
+        <div id="receiptsList"><div class="muted">No settled transactions yet.</div></div>
       </div>
       <div class="card">
         <h2>Soroban XDR Firewall Audit Trail <span class="badge badge-sky" id="auditCount">0</span></h2>
@@ -220,19 +236,61 @@
       document.getElementById("ledgerSeq").textContent = "Ledger: " + (data.latestLedger || "...");
 
       document.getElementById("agentBal").textContent = data.wallets.agent.balanceXlm + " XLM";
-      document.getElementById("agentAddr").innerHTML =
-        `<a target="_blank" href="${data.wallets.agent.explorerUrl}">${data.wallets.agent.publicKey}</a>`;
-
+      document.getElementById("agentAddr").innerHTML = `<a target="_blank" href="${data.wallets.agent.explorerUrl}">${data.wallets.agent.publicKey}</a>`;
       document.getElementById("facBal").textContent = data.wallets.facilitator.balanceXlm + " XLM";
-      document.getElementById("facAddr").innerHTML =
-        `<a target="_blank" href="${data.wallets.facilitator.explorerUrl}">${data.wallets.facilitator.publicKey}</a>`;
-
+      document.getElementById("facAddr").innerHTML = `<a target="_blank" href="${data.wallets.facilitator.explorerUrl}">${data.wallets.facilitator.publicKey}</a>`;
+      if (data.wallets.feeBumpSponsor) {
+        document.getElementById("bumpBal").textContent = data.wallets.feeBumpSponsor.balanceXlm + " XLM";
+        document.getElementById("bumpAddr").innerHTML = `<a target="_blank" href="${data.wallets.feeBumpSponsor.explorerUrl}">${data.wallets.feeBumpSponsor.publicKey}</a>`;
+      }
       document.getElementById("merchBal").textContent = data.wallets.merchant.balanceXlm + " XLM";
-      document.getElementById("merchAddr").innerHTML =
-        `<a target="_blank" href="${data.wallets.merchant.explorerUrl}">${data.wallets.merchant.publicKey}</a>`;
-      document.getElementById("sacAddr").innerHTML =
-        `XLM SAC: <a target="_blank" href="${data.contracts.xlmSac.explorerUrl}">${data.contracts.xlmSac.contractId}</a>`;
+      document.getElementById("merchAddr").innerHTML = `<a target="_blank" href="${data.wallets.merchant.explorerUrl}">${data.wallets.merchant.publicKey}</a>`;
 
+      // Sessions
+      const sess = data.sessions || [];
+      document.getElementById("sessCount").textContent = sess.length;
+      const sel = document.getElementById("activeSessionSelect");
+      const prevSel = sel.value || "research-agent";
+      sel.innerHTML = `<option value="">(Global Policy — No Session)</option>` + sess.map(
+        (s) => `<option value="${s.sessionId}">${s.sessionId} (auto ≤ ${s.autoApproveMaxFormatted} XLM, esc ≤ ${s.escalateMaxFormatted} XLM)</option>`
+      ).join("");
+      sel.value = prevSel;
+
+      document.getElementById("sessionsList").innerHTML = sess.map((s) => `
+        <div class="item-box">
+          <div>
+            <div><strong>${s.sessionId}</strong> <span class="badge ${s.active ? "badge-green" : "badge-red"}">${s.active ? "ACTIVE" : "REVOKED"}</span></div>
+            <div class="muted">Auto ≤ ${s.autoApproveMaxFormatted} XLM &middot; Escalate ≤ ${s.escalateMaxFormatted} XLM &middot; Spent ${s.windowSpentFormatted}/${s.maxWindowBudgetFormatted} XLM</div>
+          </div>
+          <button class="${s.active ? "btn-danger" : "btn-green"}" onclick="toggleSession('${s.sessionId}', ${s.active})">
+            ${s.active ? "Kill-Switch" : "Reactivate"}
+          </button>
+        </div>
+      `).join("");
+
+      // Approvals
+      const approvals = data.approvals || [];
+      const pending = approvals.filter((a) => a.status === "PENDING");
+      document.getElementById("pendingCount").textContent = `${pending.length} Pending`;
+      document.getElementById("approvalsList").innerHTML = approvals.length
+        ? approvals.slice(0, 6).map((a) => `
+          <div class="item-box ${a.status === "PENDING" ? "pending" : ""}">
+            <div>
+              <div><strong>${a.paymentSummary.amountFormatted} ${a.paymentSummary.symbol}</strong> <span class="badge ${a.status === "PENDING" ? "badge-amber" : a.status === "APPROVED_AND_SETTLED" ? "badge-green" : "badge-red"}">${a.status}</span></div>
+              <div class="muted">${a.sessionId} &rarr; <code>${a.method} ${a.targetUrl}</code></div>
+              ${a.resolution?.txHash ? `<div class="mono"><a target="_blank" href="${a.resolution.explorerUrl}">Tx ${a.resolution.txHash.slice(0,18)}...</a></div>` : ""}
+            </div>
+            ${a.status === "PENDING" ? `
+              <div style="display:flex; gap:6px;">
+                <button class="btn-green" onclick="resolveApproval('${a.id}', 'approve')">Approve &amp; Settle</button>
+                <button class="btn-danger" onclick="resolveApproval('${a.id}', 'reject')">Reject</button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("")
+        : `<div class="muted">No escalations yet. Try calling <code>POST /api/v1/xdr/audit</code> (0.10 XLM) under <code>research-agent</code> (0.06 XLM auto-cap)!</div>`;
+
+      // Policy
       const p = data.policy;
       document.getElementById("policyCounters").textContent = `${p.approvedCount} Allow / ${p.blockedCount} Deny`;
       document.getElementById("budgetSummary").textContent = `${p.windowSpentFormatted} / ${p.maxWindowBudgetFormatted} XLM`;
@@ -242,43 +300,38 @@
       document.getElementById("inMaxBudget").value = p.maxWindowBudgetFormatted;
       document.getElementById("inMaxTtl").value = p.maxExpirationLedgers;
 
-      // Render endpoints
-      const epEl = document.getElementById("endpointsList");
-      epEl.innerHTML = data.catalog.map((ep) => `
-        <div class="endpoint-item ${ep.rogue ? "rogue" : ""}">
+      // Endpoints
+      document.getElementById("endpointsList").innerHTML = data.catalog.map((ep) => `
+        <div class="item-box ${ep.rogue ? "rogue" : ""}">
           <div>
             <div><strong>${ep.method} <code>${ep.path}</code></strong> <span class="badge ${ep.rogue ? "badge-red" : "badge-sky"}">${ep.priceFormatted}</span></div>
             <div class="muted">${ep.description}</div>
           </div>
-          <button class="${ep.rogue ? "btn-danger" : "btn-primary"}" onclick="callEndpoint('${ep.path}', '${ep.method}')">
-            ${ep.rogue ? "Test Block" : "Pay & Call"}
-          </button>
+          <div style="display:flex; gap:6px;">
+            <button class="${ep.rogue ? "btn-danger" : "btn-primary"}" onclick="callEndpoint('${ep.path}', '${ep.method}', false)">${ep.rogue ? "Test Block" : "Direct"}</button>
+            ${ep.rogue ? "" : `<button onclick="callEndpoint('${ep.path}', '${ep.method}', true)">Via /proxy</button>`}
+          </div>
         </div>
       `).join("");
 
-      // Render receipts
+      // Receipts
       document.getElementById("receiptCount").textContent = data.receipts.length;
       document.getElementById("receiptsList").innerHTML = data.receipts.length
         ? data.receipts.map((r) => `
           <div class="log-item allow">
-            <div><strong>${r.url}</strong> &middot; <span class="badge badge-green">SETTLED (${r.elapsedMs}ms)</span></div>
-            <div class="mono" style="margin-top:4px;">Tx: <a target="_blank" href="${r.explorerUrl}">${r.transaction}</a></div>
-            <div class="muted">${r.timestamp}</div>
+            <div><strong>${r.url}</strong> ${r.sessionId ? `<span class="badge badge-purple">${r.sessionId}</span>` : ""} <span class="badge badge-green">SETTLED (${r.elapsedMs}ms)</span></div>
+            <div class="mono" style="margin-top:4px;">Tx: <a target="_blank" href="${r.explorerUrl}">${r.transaction}</a> <button style="padding:2px 7px; font-size:0.72rem; margin-left:6px;" onclick="verifyTx('${r.transaction}')">Verify On-Chain</button></div>
           </div>
         `).join("")
-        : `<div class="muted">No settled transactions yet. Trigger a paid API call above!</div>`;
+        : `<div class="muted">No settled transactions yet.</div>`;
 
-      // Render audit log
+      // Audit Log
       document.getElementById("auditCount").textContent = data.auditLog.length;
       document.getElementById("auditList").innerHTML = data.auditLog.length
         ? data.auditLog.map((a) => `
           <div class="log-item ${a.decision === "ALLOW" ? "allow" : "deny"}">
-            <div>
-              <span class="badge ${a.decision === "ALLOW" ? "badge-green" : "badge-red"}">${a.decision}</span>
-              <strong class="mono" style="margin-left:6px;">${a.rule}</strong>
-            </div>
+            <div><span class="badge ${a.decision === "ALLOW" ? "badge-green" : "badge-red"}">${a.decision}</span> <strong class="mono" style="margin-left:6px;">${a.rule}</strong></div>
             <div style="margin-top:4px;">${a.reason}</div>
-            ${a.decoded?.sep41Transfer ? `<div class="mono muted">SEP-41 ${a.decoded.sep41Transfer.amountFormatted} ${a.decoded.sep41Transfer.symbol} &rarr; ${a.decoded.sep41Transfer.to.slice(0,12)}... | subInvocations: ${a.decoded.totalSubInvocations} | expLedger: ${a.decoded.signatureExpirationLedger}</div>` : ""}
           </div>
         `).join("")
         : `<div class="muted">No firewall evaluations yet.</div>`;
@@ -287,30 +340,72 @@
     async function fundWallets() {
       const btn = document.getElementById("fundBtn");
       btn.disabled = true;
-      setOutput("Funding Agent, Facilitator, and Merchant wallets via Stellar Testnet Friendbot...");
+      setOutput("Funding all 4 Stellar Testnet wallets via Friendbot...");
       try {
         const res = await fetch("/mission/fund", { method: "POST" });
         setOutput(await res.json());
         await refreshStatus();
-      } finally {
-        btn.disabled = false;
-      }
+      } finally { btn.disabled = false; }
     }
 
-    async function callEndpoint(path, method) {
-      setOutput(`Executing live Stellar Testnet x402 flow for ${method} ${path}...\n(402 Payment Required -> Soroban simulation -> OrbitGuard XDR inspection -> Fee-sponsored settlement)`);
-      const body = method === "POST" ? {} : undefined;
-      const res = await fetch("/mission/agent/call", {
+    async function toggleSession(id, isActive) {
+      const res = await fetch(`/mission/sessions/${id}/${isActive ? "revoke" : "reactivate"}`, { method: "POST" });
+      setOutput(await res.json());
+      await refreshStatus();
+    }
+
+    async function resolveApproval(id, action) {
+      setOutput(`Operator executing ${action.toUpperCase()} on ticket ${id}...`);
+      const res = await fetch(`/mission/approvals/${id}/${action}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ endpointPath: path, method, body }),
+        body: JSON.stringify({ note: `${action}d via Mission Control` }),
       });
       setOutput(await res.json());
       await refreshStatus();
     }
 
+    async function callEndpoint(path, method, viaProxy) {
+      const sessionId = document.getElementById("activeSessionSelect").value || null;
+      if (viaProxy) {
+        const target = `${window.location.origin}${path}`;
+        setOutput(`Calling Zero-Code Reverse Proxy: ${method} /proxy?target=${target} (session=${sessionId || "none"})...`);
+        const headers = {};
+        if (sessionId) headers["X-OrbitGuard-Session"] = sessionId;
+        if (method === "POST") headers["Content-Type"] = "application/json";
+        const res = await fetch(`/proxy?target=${encodeURIComponent(target)}`, {
+          method,
+          headers,
+          body: method === "POST" ? JSON.stringify({}) : undefined,
+        });
+        setOutput({ httpStatus: res.status, headers: { txHash: res.headers.get("x-orbitguard-tx-hash"), status: res.headers.get("x-orbitguard-status") }, body: await res.json() });
+      } else {
+        setOutput(`Executing live Stellar Testnet x402 call: ${method} ${path} (session=${sessionId || "global"})...`);
+        const res = await fetch("/mission/agent/call", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpointPath: path, method, body: method === "POST" ? {} : undefined, sessionId }),
+        });
+        setOutput(await res.json());
+      }
+      await refreshStatus();
+    }
+
+    async function verifyTx(hashArg) {
+      const txHash = hashArg || document.getElementById("verifyHashInput").value.trim();
+      if (!txHash) return;
+      document.getElementById("verifyHashInput").value = txHash;
+      setOutput(`Independently verifying ${txHash} on live Stellar Horizon + Soroban RPC...`);
+      const res = await fetch("/mission/verify-tx", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ txHash, expected: { requireFeeBump: true } }),
+      });
+      setOutput(await res.json());
+    }
+
     async function runAttack(scenario) {
-      setOutput(`Running defensive Soroban XDR firewall drill: ${scenario}...`);
+      setOutput(`Running Soroban XDR firewall drill: ${scenario}...`);
       const res = await fetch("/mission/simulate-attack", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -330,7 +425,7 @@
         body: JSON.stringify({ maxPerTxStroops, maxWindowBudgetStroops, maxExpirationLedgers }),
       });
       const data = await res.json();
-      document.getElementById("policyMsg").textContent = data.ok ? "Policy updated!" : data.error;
+      document.getElementById("policyMsg").textContent = data.ok ? "Saved!" : data.error;
       await refreshStatus();
     }
 
